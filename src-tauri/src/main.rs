@@ -97,4 +97,25 @@ async fn video_status(token:String,id:String)->Result<Value,String>{
  if !response.status().is_success(){return Err(format!("Replicate: HTTP {}",response.status().as_u16()));}
  response.json().await.map_err(|_|"Resposta inválida.".into())
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status]).run(tauri::generate_context!()).expect("error running Formia");}
+#[tauri::command]
+async fn chrome_audit(html:String)->Result<Vec<String>,String>{
+ if html.is_empty()||html.len()>4000000{return Err("HTML inválido.".into());}
+ tauri::async_runtime::spawn_blocking(move || {
+ #[cfg(target_os="windows")]
+ {
+ let candidates=["PROGRAMFILES","PROGRAMFILES(X86)","LOCALAPPDATA"];
+ let chrome=candidates.iter().filter_map(|k|std::env::var_os(k)).map(|p|std::path::PathBuf::from(p).join("Google/Chrome/Application/chrome.exe")).find(|p|p.is_file()).ok_or("Google Chrome não encontrado.")?;
+ let temp=tempfile::tempdir().map_err(|_|"Falha ao criar perfil temporário.")?;
+ let file=temp.path().join("index.html");
+ let safe=format!("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'\"><iframe sandbox=\"\" style=\"width:100%;height:95vh;border:0\" srcdoc=\"{}\"></iframe>",html.replace('&',"&amp;").replace('"',"&quot;").replace('<',"&lt;").replace('>',"&gt;"));
+ std::fs::write(&file,safe).map_err(|_|"Falha ao preparar HTML.")?;
+ let url=reqwest::Url::from_file_path(&file).map_err(|_|"Caminho inválido.")?;
+ let mut child=std::process::Command::new(chrome).arg("--headless").arg("--disable-background-networking").arg("--no-first-run").arg("--no-default-browser-check").arg(format!("--user-data-dir={}",temp.path().join("profile").display())).arg("--dump-dom").arg(url.as_str()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map_err(|_|"Falha ao abrir Chrome.")?;
+ let start=std::time::Instant::now();
+ loop {if let Some(status)=child.try_wait().map_err(|_|"Falha ao consultar Chrome.")?{return if status.success(){Ok(vec!["Chrome iniciou e carregou a prévia isolada.".into(),"Teste de carregamento; não é auditoria visual completa.".into()])}else{Err("Chrome retornou erro.".into())};}if start.elapsed().as_secs()>30{let _=child.kill();let _=child.wait();return Err("Chrome excedeu o limite de tempo.".into());}std::thread::sleep(std::time::Duration::from_millis(250));}
+ }
+ #[cfg(not(target_os="windows"))]
+ {Err("Teste Chrome disponível no Windows.".into())}
+ }).await.map_err(|_|"Falha na tarefa Chrome.")?
+}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit]).run(tauri::generate_context!()).expect("error running Formia");}
