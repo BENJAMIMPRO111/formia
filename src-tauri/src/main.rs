@@ -1,8 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use serde_json::{json,Value};
 #[tauri::command]
-async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>) -> Result<String,String>{
+async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>,max_tokens:Option<u32>) -> Result<String,String>{
  if model.trim().is_empty() || messages.len()>24 || messages.iter().map(|v|v.to_string().len()).sum::<usize>()>350000 {return Err("Contexto ou modelo inválido.".into());}
+ let limit=max_tokens.unwrap_or(2200).clamp(128,4096);
  let url=match provider.as_str(){"openai"=>"https://api.openai.com/v1/chat/completions","ollama"=>"http://127.0.0.1:11434/v1/chat/completions","openrouter"=>"https://openrouter.ai/api/v1/chat/completions","anthropic"=>"https://api.anthropic.com/v1/messages","deepseek"=>"https://api.deepseek.com/chat/completions",_=>return Err("Provedor inválido.".into())};
  if provider!="ollama" && key.trim().is_empty(){return Err("Adicione a chave do provedor em Configurações ou selecione Formia Lite (sem chave).".into());}
  if provider=="openrouter" && model!="openrouter/free" && !model.ends_with(":free"){return Err("O modo OpenRouter gratuito aceita somente modelos :free ou openrouter/free.".into());}
@@ -10,9 +11,9 @@ async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>) 
  let mut request=if provider=="anthropic"{
  let system=messages.iter().filter(|m|m["role"]=="system").filter_map(|m|m["content"].as_str()).collect::<Vec<_>>().join("\n");
  let history:Vec<Value>=messages.into_iter().filter(|m|m["role"]!="system").collect();
- client.post(url).header("x-api-key",&key).header("anthropic-version","2023-06-01").json(&json!({"model":model,"system":system,"messages":history,"max_tokens":6144}))
+ client.post(url).header("x-api-key",&key).header("anthropic-version","2023-06-01").json(&json!({"model":model,"system":system,"messages":history,"max_tokens":limit}))
  }else{
- let mut payload=json!({"model":model,"messages":messages,"stream":false,"max_tokens":6144});
+ let mut payload=json!({"model":model,"messages":messages,"stream":false,"max_tokens":limit});
  if provider=="openrouter"{payload["provider"]=json!({"allow_fallbacks":false,"max_price":{"prompt":0,"completion":0}});}
  client.post(url).json(&payload)
  };
@@ -164,4 +165,34 @@ async fn advanced_local(task:String,text:Option<String>,bytes:Option<Vec<u8>>)->
  if data.len()>80*1024*1024{return Err("Resultado acima de 80 MB.".into());}
  Ok(json!({"data":format!("data:{};base64,{}",mime,base64::engine::general_purpose::STANDARD.encode(data))}))
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local,ollama_models]).run(tauri::generate_context!()).expect("error running Formia");}
+#[tauri::command]
+async fn setup_local_ai()->Result<String,String>{
+ #[cfg(target_os="windows")]
+ {
+ let client=reqwest::Client::builder().connect_timeout(std::time::Duration::from_secs(4)).timeout(std::time::Duration::from_secs(900)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let ping=reqwest::Client::builder().timeout(std::time::Duration::from_secs(3)).build().map_err(|_|"Falha de conexão.")?;
+ if ping.get("http://127.0.0.1:11434/api/tags").send().await.map(|r|r.status().is_success()).unwrap_or(false)==false{
+ tauri::async_runtime::spawn_blocking(||->Result<(),String>{
+ use std::os::windows::process::CommandExt;
+ let candidate=std::env::var_os("LOCALAPPDATA").map(|p|std::path::PathBuf::from(p).join("Programs/Ollama/ollama.exe"));
+ if !candidate.as_ref().map(|p|p.is_file()).unwrap_or(false){
+ let mut child=std::process::Command::new("winget.exe").args(["install","--id","Ollama.Ollama","--exact","--source","winget","--silent","--accept-package-agreements","--accept-source-agreements","--disable-interactivity"]).creation_flags(0x08000000).spawn().map_err(|_|"WinGet não está disponível neste Windows. Use o modo Lite ou instale Ollama pelo site oficial.")?;
+ let start=std::time::Instant::now();loop{if let Some(st)=child.try_wait().map_err(|_|"Falha ao instalar Ollama.")?{if !st.success()&&!candidate.as_ref().map(|p|p.is_file()).unwrap_or(false){return Err("WinGet não concluiu a instalação. Verifique permissões e espaço livre.".into());}break;}if start.elapsed().as_secs()>300{let _=child.kill();let _=child.wait();return Err("Instalação excedeu o limite de tempo.".into());}std::thread::sleep(std::time::Duration::from_millis(500));}
+ }
+ let exe=candidate.filter(|p|p.is_file()).unwrap_or_else(||std::path::PathBuf::from("ollama.exe"));
+ let _=std::process::Command::new(exe).arg("serve").env("OLLAMA_HOST","127.0.0.1:11434").creation_flags(0x08000000).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn();
+ Ok(())
+ }).await.map_err(|_|"Falha na instalação.")??;
+ }
+ let ready=tauri::async_runtime::spawn_blocking(||{let start=std::time::Instant::now();while start.elapsed().as_secs()<45{if std::net::TcpStream::connect_timeout(&"127.0.0.1:11434".parse().unwrap(),std::time::Duration::from_secs(1)).is_ok(){return true;}std::thread::sleep(std::time::Duration::from_millis(500));}false}).await.map_err(|_|"Falha na inicialização.")?;
+ if !ready{return Err("Ollama foi instalado, mas não iniciou. Reabra o aplicativo ou tente de novo.".into());}
+ let response=client.post("http://127.0.0.1:11434/api/pull").json(&json!({"model":"qwen2.5:1.5b","stream":false})).send().await.map_err(|_|"Não foi possível baixar o modelo local.")?;
+ if !response.status().is_success(){return Err(format!("Download do modelo: HTTP {}",response.status().as_u16()));}
+ let body:Value=response.json().await.map_err(|_|"Resposta de download inválida.")?;
+ if body["status"]!="success"{return Err("O download não foi confirmado.".into());}
+ return Ok("qwen2.5:1.5b".into());
+ }
+ #[cfg(not(target_os="windows"))]
+ {Err("Instalação guiada disponível nesta versão apenas no Windows.".into())}
+}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local,ollama_models,setup_local_ai]).run(tauri::generate_context!()).expect("error running Formia");}
