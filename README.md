@@ -1,25 +1,26 @@
-# Formia
+# Formia V0.6 Community
 
-Crie sites extraordinários.
+Local-first open-source website creation assistant. No Formia credits, subscriptions, or payment system. Optional external APIs bill users directly.
 
-Open-source desktop website builder focused on professional design and automated web animations.
+## Local setup
 
-## V0.4 experimental
+Install Ollama and run `ollama pull qwen2.5-coder:3b`. Start Ollama, select it in Formia settings. Existing provider preferences are preserved. Local chat, design skills, automatic structural HTML review, manual editor and CSS motion require no paid API. Hardware, electricity and model downloads remain user responsibilities.
 
-Chat-driven creation and revision using OpenAI or Ollama, local HTML templates, sandboxed preview, visual layer/property editor, HTML export, Openverse reference search (opt-in), audio recording/upload with OpenAI Whisper API, system speech synthesis, external browser links with confirmation, and manual publishing via Netlify Drop.
+### Optional CPU media tools
 
-Configure the provider in Settings. OpenAI requires an API key and separate billing. The key is held only in session memory. Ollama requires a running local server. Text and audio are sent to the selected service as applicable. Audio transcription currently requires OpenAI. Openverse queries are external and thumbnails may be unavailable. References are not automatically licensed for every commercial use; check attribution and terms. Preview blocks scripts and external resources. General file attachments retain names only. Review exported HTML before publishing.
+Install Python 3.11, create a virtual environment, then from the repository root:
 
-Not implemented: offline speech recognition, natural neural TTS, Chrome automation, automatic deployment, full Figma-style canvas, AI image/video generation, advanced 3D or cinematic motion, visual QA. Native runtime and compilation of this revision remain to be verified.
+```sh
+python -m pip install -r local-tools/requirements.txt
+python local-tools/server.py
+```
+
+The server binds only to 127.0.0.1:7869. Faster Whisper tiny INT8 and rembg u2netp download weights on first use. With Ollama selected, audio transcription uses this local service. Background removal is available in Recursos > Movimento local. These services are not bundled in the executable yet. Review model licenses before redistribution.
+
+## Optional cloud
+
+OpenAI text/image/speech, Replicate video and Netlify deployment require separate credentials and may incur charges. No automatic paid fallback. Keys are held in session memory. Preview isolates HTML and blocks scripts. Chrome integration is an isolated load test, not an autonomous browser agent. Full Figma parity, local neural TTS, image/video diffusion, 3D reconstruction and advanced visual testing remain incomplete.
 
 ## Development
 
-Install Node.js 22+, Rust stable, Microsoft C++ Build Tools and WebView2 on Windows.
-
-```sh
-npm install
-npm run tauri -- icon public/logo.svg
-npm run tauri dev
-```
-
-GitHub Actions compiles experimental Windows executables. See LICENSE and docs/INTEGRATIONS.md (initial integration plan).
+Node 22+, Rust stable, Windows C++ tools and WebView2. Run `npm install`, `npm run tauri -- icon public/logo.svg`, `npm run tauri dev`. GitHub Actions builds Windows artifacts. New integrations are not runtime validated.
