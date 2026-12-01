@@ -1,12 +1,24 @@
-# Formia V0.7 Community
+# Formia V0.9 · Community
 
-Free local-first desktop website assistant. No Formia credits. Optional paid cloud services use user-owned credentials.
+Desktop website assistant for low-spec computers. The Windows application starts with Formia Lite (a deterministic offline assistant, not a generative language model). Local HTML generation, editing, embedded images, video frames, audit and export have no API fees.
 
-## Basic setup
-Install Ollama and run `ollama pull qwen2.5-coder:3b`. Start Ollama and select it in Settings. Basic chat, skills, HTML generation and editing require no paid API.
+## Quick start
 
-## Optional local studio
-Use Python 3.11 in a virtual environment from the repository root:
+Download the Windows artifact from a successful GitHub Actions run. Start Formia. Lite works without additional software. For actual generative conversation, select **Ativar IA local**, confirm installation, and Formia attempts to install Ollama through WinGet and download Qwen 2.5 1.5B (~1 GB model plus Ollama). This requires internet, a compatible Windows installation, free disk space and WinGet. The setup does not bypass installer permissions. Optional providers: OpenAI, Claude, DeepSeek, OpenRouter free models and locally installed Ollama models. External providers require user credentials; there is no shared free API quota or Formia credit system. OpenRouter availability and limits depend on its service.
+
+## Core workflow
+
+- Chat or explicit creation: general conversation uses plain text; site creation uses compact structured design plans. Seven reusable design profiles compile HTML locally.
+- Targeted edits: small changes send the document outline rather than embedded media or the whole site; validated CSS/text patches preserve the rest. Complex edits still require the visual/code editor or a redesign.
+- Templates create editable projects immediately. Projects use IndexedDB for embedded assets. Import local HTML, attach a supported photo and ask to insert it, or attach an MP4/WebM video and explicitly ask to add frame animation.
+- Motion Engine extracts up to 36 frames with crop/trim/FPS controls from browser-decodable videos. It compacts the sequence into a sprite and inserts a scroll-driven animation (loop fallback), with reduced-motion support. No external FFmpeg/Python/GPU setup for this path.
+- Vision measures actual static layout at 320, 375, 768, 1024 and 1440px. It checks horizontal overflow, small text, broken anchor links and missing alt attributes. It is not a full aesthetic critic or performance benchmark.
+- Canvas (GrapesJS): retains internal CSS, embedded raster images and safe links, but removes scripts and does not load remote assets while editing. External stylesheet imports and complex dynamic projects are not supported by the static editor. Review changes before saving. Original property editor and code editor are available.
+- Export standalone HTML or ZIP with index.html and embedded assets. Publication through optional Netlify credentials (or manual hosting) requires external hosting/account and is not free by guarantee. Review exported source before deployment.
+
+## Optional advanced studio
+
+Install only when needed. Use Python 3.11 in a virtual environment and run:
 ```
 python -m pip install -r local-tools/requirements.txt
 python -m pip install -r local-tools/requirements-ai.txt
@@ -14,11 +26,16 @@ python -m pip install -r local-tools/requirements-browser.txt
 python -m playwright install chromium
 python local-tools/server.py
 ```
-Only install packs needed. AI dependencies and weights are large; use a CUDA-compatible PyTorch installation for GPU inference. Models download on first use. Kokoro may require eSpeak NG and phonemizer dependencies. Install FFmpeg on PATH separately. Install Lighthouse CLI (`npm install -g lighthouse`) and Chrome; on Windows ensure the lighthouse launcher is available to Python. Configure existing trusted TripoSR and RIFE checkouts and their own dependencies/weights using FORMIA_TRIPOSR_DIR and FORMIA_RIFE_DIR; optionally set FORMIA_TRIPOSR_PYTHON and FORMIA_RIFE_PYTHON to their environment's Python executable. Do not run untrusted checkouts. Consult upstream installation instructions and model licenses.
+The service binds to loopback. External FFmpeg, Lighthouse, TripoSR and RIFE require installation/checkouts and model weights; CUDA is required for the current local LTX path. Kokoro may require eSpeak NG. These optional integrations are experimental, not bundled or verified by the core browser smoke tests. See docs/INTEGRATIONS.md. Never install untrusted model or script repositories. Model and upstream licenses apply independently.
 
-In Recursos > Motores locais, select an engine. Three.js GLB/OBJ viewer is in Recursos > 3D. GrapesJS is in Workspace; its sanitized import intentionally drops original CSS and assets, and saving requires confirmation. The original property editor remains available. Browser tests run isolated static HTML, not arbitrary interactive scripts. Model quality and performance depend on hardware. No bundled Python environments or model weights yet; all new integrations are experimental and require end-to-end validation.
+## Development / validation
 
-Upstream projects: https://github.com/hexgrad/kokoro ; https://github.com/huggingface/diffusers ; https://github.com/Lightricks/LTX-Video ; https://github.com/VAST-AI-Research/TripoSR ; https://github.com/mrdoob/three.js ; https://github.com/GrapesJS/grapesjs ; https://github.com/microsoft/playwright ; https://github.com/GoogleChrome/lighthouse ; https://github.com/FFmpeg/FFmpeg ; https://github.com/hzwer/ECCV2022-RIFE . Review licenses and model terms before redistribution or commercial use.
-
-## Development
-Node 22+, Rust stable, Windows C++ tools and WebView2. Run npm install, npm run tauri -- icon public/logo.svg, npm run tauri dev. GitHub Actions builds the Windows executable.
+Node 22+, Rust stable, Windows C++ tools and WebView2.
+```
+npm install
+npm run tauri -- icon public/logo.svg
+npm run tauri dev
+npx playwright install chromium
+npm test
+```
+GitHub Actions typechecks and builds the frontend, executes offline Chromium smoke tests (conversation, site generation, patches, persistence, templates, layout audit, video frame extraction, viewport), checks Python syntax, builds the native executable and checks process startup. A successful build does not certify every external provider, model or physical PC. Do not claim full runtime compatibility without real hardware tests.

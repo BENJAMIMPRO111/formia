@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./tests',timeout:60000,expect:{timeout:15000},workers:1,reporter:[['list'],['html',{open:'never'}]],use:{baseURL:'http://127.0.0.1:5173',browserName:'chromium',viewport:{width:1366,height:900},trace:'retain-on-failure',screenshot:'only-on-failure',video:'off'},webServer:{command:'npm run dev',url:'http://127.0.0.1:5173',reuseExistingServer:false,timeout:60000}});

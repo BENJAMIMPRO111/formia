@@ -30,10 +30,33 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Typecheck and build frontend
         run: npm run build
+      - name: Install Chromium for application smoke tests
+        run: npx playwright install chromium
+      - name: Exercise the application in Chromium
+        run: npm test
+      - name: Validate Python module syntax
+        run: python -m compileall -q local-tools
+      - name: Upload browser test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formia-browser-tests
+          path: playwright-report/
+          if-no-files-found: ignore
       - name: Generate native application icons
         run: npm run tauri -- icon public/logo.svg
       - name: Compile desktop application
         run: npm run tauri -- build --no-bundle
+      - name: Verify that the compiled desktop process starts
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath (Resolve-Path "src-tauri/target/release/formia.exe") -PassThru
+          try {
+            Start-Sleep -Seconds 8
+            if ($process.HasExited) { throw "Formia exited with code $($process.ExitCode)" }
+          } finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id -Force }
+          }
       - name: Upload experimental Windows executable
         uses: actions/upload-artifact@v4
         with:

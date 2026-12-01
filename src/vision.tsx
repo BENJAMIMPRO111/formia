@@ -1,8 +1,9 @@
 import {useState} from 'react';
+import {safePreview} from './editor-safety';
 type Result={width:number;overflow:boolean;smallText:number;brokenAnchors:number;missingAlt:number;elements:number};
 async function auditWidth(html:string,width:number):Promise<Result>{
  const iframe=document.createElement('iframe');iframe.sandbox.add('allow-same-origin');iframe.setAttribute('aria-hidden','true');iframe.style.cssText='position:fixed;left:-20000px;top:0;width:'+width+'px;height:850px;border:0;pointer-events:none';
- try{const loaded=new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Prévia não carregou.')),8000);iframe.onload=()=>{clearTimeout(timer);resolve()}});iframe.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; form-action \'none\'; base-uri \'none\'">'+html;document.body.append(iframe);await loaded;
+ try{const loaded=new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Prévia não carregou.')),8000);iframe.onload=()=>{clearTimeout(timer);resolve()}});iframe.srcdoc=safePreview(html);document.body.append(iframe);await loaded;
  const d=iframe.contentDocument,w=iframe.contentWindow;if(!d||!w)throw Error('Inspeção não disponível.');const visible=[...d.querySelectorAll('p,li,a,button,label,h1,h2,h3')].filter(e=>e.getBoundingClientRect().height>0);
  return {width,overflow:d.documentElement.scrollWidth>width+2,smallText:visible.filter(e=>parseFloat(w.getComputedStyle(e).fontSize)<12).length,brokenAnchors:[...d.querySelectorAll('a[href^="#"]')].filter(a=>{const href=a.getAttribute('href')||'';return href.length>1&&!d.getElementById(href.slice(1))}).length,missingAlt:[...d.images].filter(i=>!i.hasAttribute('alt')).length,elements:d.querySelectorAll('*').length};
  }finally{iframe.remove()}
