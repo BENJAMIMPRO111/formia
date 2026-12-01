@@ -63,6 +63,9 @@ jobs:
           Copy-Item LICENSE portable/
           & portable/engine/llama-server.exe --version
           if ($LASTEXITCODE -ne 0) { throw "Portable engine did not start" }
+      - name: Run real Qwen CPU inference smoke test
+        shell: pwsh
+        run: ./scripts/smoke-native-ai.ps1
       - name: Verify that the compiled desktop process starts
         shell: pwsh
         run: |
