@@ -1,26 +1,24 @@
-# Formia V0.6 Community
+# Formia V0.7 Community
 
-Local-first open-source website creation assistant. No Formia credits, subscriptions, or payment system. Optional external APIs bill users directly.
+Free local-first desktop website assistant. No Formia credits. Optional paid cloud services use user-owned credentials.
 
-## Local setup
+## Basic setup
+Install Ollama and run `ollama pull qwen2.5-coder:3b`. Start Ollama and select it in Settings. Basic chat, skills, HTML generation and editing require no paid API.
 
-Install Ollama and run `ollama pull qwen2.5-coder:3b`. Start Ollama, select it in Formia settings. Existing provider preferences are preserved. Local chat, design skills, automatic structural HTML review, manual editor and CSS motion require no paid API. Hardware, electricity and model downloads remain user responsibilities.
-
-### Optional CPU media tools
-
-Install Python 3.11, create a virtual environment, then from the repository root:
-
-```sh
+## Optional local studio
+Use Python 3.11 in a virtual environment from the repository root:
+```
 python -m pip install -r local-tools/requirements.txt
+python -m pip install -r local-tools/requirements-ai.txt
+python -m pip install -r local-tools/requirements-browser.txt
+python -m playwright install chromium
 python local-tools/server.py
 ```
+Only install packs needed. AI dependencies and weights are large; use a CUDA-compatible PyTorch installation for GPU inference. Models download on first use. Kokoro may require eSpeak NG and phonemizer dependencies. Install FFmpeg on PATH separately. Install Lighthouse CLI (`npm install -g lighthouse`) and Chrome; on Windows ensure the lighthouse launcher is available to Python. Configure existing trusted TripoSR and RIFE checkouts and their own dependencies/weights using FORMIA_TRIPOSR_DIR and FORMIA_RIFE_DIR; optionally set FORMIA_TRIPOSR_PYTHON and FORMIA_RIFE_PYTHON to their environment's Python executable. Do not run untrusted checkouts. Consult upstream installation instructions and model licenses.
 
-The server binds only to 127.0.0.1:7869. Faster Whisper tiny INT8 and rembg u2netp download weights on first use. With Ollama selected, audio transcription uses this local service. Background removal is available in Recursos > Movimento local. These services are not bundled in the executable yet. Review model licenses before redistribution.
+In Recursos > Motores locais, select an engine. Three.js GLB/OBJ viewer is in Recursos > 3D. GrapesJS is in Workspace; its sanitized import intentionally drops original CSS and assets, and saving requires confirmation. The original property editor remains available. Browser tests run isolated static HTML, not arbitrary interactive scripts. Model quality and performance depend on hardware. No bundled Python environments or model weights yet; all new integrations are experimental and require end-to-end validation.
 
-## Optional cloud
-
-OpenAI text/image/speech, Replicate video and Netlify deployment require separate credentials and may incur charges. No automatic paid fallback. Keys are held in session memory. Preview isolates HTML and blocks scripts. Chrome integration is an isolated load test, not an autonomous browser agent. Full Figma parity, local neural TTS, image/video diffusion, 3D reconstruction and advanced visual testing remain incomplete.
+Upstream projects: https://github.com/hexgrad/kokoro ; https://github.com/huggingface/diffusers ; https://github.com/Lightricks/LTX-Video ; https://github.com/VAST-AI-Research/TripoSR ; https://github.com/mrdoob/three.js ; https://github.com/GrapesJS/grapesjs ; https://github.com/microsoft/playwright ; https://github.com/GoogleChrome/lighthouse ; https://github.com/FFmpeg/FFmpeg ; https://github.com/hzwer/ECCV2022-RIFE . Review licenses and model terms before redistribution or commercial use.
 
 ## Development
-
-Node 22+, Rust stable, Windows C++ tools and WebView2. Run `npm install`, `npm run tauri -- icon public/logo.svg`, `npm run tauri dev`. GitHub Actions builds Windows artifacts. New integrations are not runtime validated.
+Node 22+, Rust stable, Windows C++ tools and WebView2. Run npm install, npm run tauri -- icon public/logo.svg, npm run tauri dev. GitHub Actions builds the Windows executable.
