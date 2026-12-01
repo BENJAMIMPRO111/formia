@@ -131,4 +131,21 @@ async fn local_media(task:String,bytes:Vec<u8>)->Result<String,String>{
  let bytes=response.bytes().await.map_err(|_|"Imagem inválida.")?;
  Ok(format!("data:image/png;base64,{}",base64::engine::general_purpose::STANDARD.encode(bytes)))
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media]).run(tauri::generate_context!()).expect("error running Formia");}
+#[tauri::command]
+async fn advanced_local(task:String,text:Option<String>,bytes:Option<Vec<u8>>)->Result<Value,String>{
+ let (path,field,mime)=match task.as_str(){
+ "health"=>("health","","application/json"),"voice"=>("voice","text","audio/wav"),"image"=>("image","prompt","image/png"),"video"=>("video","prompt","video/mp4"),"mesh"=>("mesh","file","model/obj"),"frames"=>("frames","file","application/zip"),"interpolate"=>("interpolate","file","video/mp4"),"audit"=>("audit","html","application/json"),"lighthouse"=>("lighthouse","html","application/json"),_=>return Err("Tarefa inválida.".into())};
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(900)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let url=format!("http://127.0.0.1:7869/advanced/{}",path);
+ let response=if task=="health"{client.get(url).send().await}else{
+ let form=if field=="file"{let data=bytes.ok_or("Arquivo ausente.")?;if data.is_empty()||data.len()>50*1024*1024{return Err("Arquivo inválido ou grande demais.".into());}reqwest::multipart::Form::new().part("file",reqwest::multipart::Part::bytes(data).file_name("input"))}else{let data=text.ok_or("Texto ausente.")?;if data.is_empty()||data.len()>4000000{return Err("Texto inválido.".into());}reqwest::multipart::Form::new().text(field,data)};
+ client.post(url).multipart(form).send().await
+ }.map_err(|_|"Inicie o servidor local em local-tools/server.py.")?;
+ if !response.status().is_success(){let status=response.status().as_u16();let error=response.text().await.unwrap_or_default();return Err(format!("Motor local HTTP {}: {}",status,error.chars().take(1500).collect::<String>()));}
+ if mime=="application/json"{return response.json().await.map_err(|_|"Resposta inválida.".into());}
+ use base64::Engine;
+ let data=response.bytes().await.map_err(|_|"Mídia inválida.")?;
+ if data.len()>80*1024*1024{return Err("Resultado acima de 80 MB.".into());}
+ Ok(json!({"data":format!("data:{};base64,{}",mime,base64::engine::general_purpose::STANDARD.encode(data))}))
+}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local]).run(tauri::generate_context!()).expect("error running Formia");}
