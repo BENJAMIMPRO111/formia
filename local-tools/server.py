@@ -9,7 +9,9 @@ from PIL import Image
 from rembg import remove, new_session
 import tempfile
 
+from advanced import router
 app = FastAPI()
+app.include_router(router)
 lock = threading.Lock()
 whisper = None
 session = None
