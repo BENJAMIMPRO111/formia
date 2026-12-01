@@ -65,6 +65,7 @@ impl EngineState{pub fn stop(&self){if let Ok(mut e)=self.0.try_lock(){*e=None;}
 pub async fn native_chat(app:AppHandle,state:tauri::State<'_,EngineState>,id:String,messages:Vec<Value>,max_tokens:u32,json_mode:bool)->Result<String,String>{
  if messages.len()>24||messages.iter().map(|m|m.to_string().len()).sum::<usize>()>80_000{return Err("Contexto local grande demais.".into())}
  let m=model(&id)?;let path=model_path(&app,&m)?;if !path.is_file(){return Err("Ative a IA local para baixar este modelo.".into())}
+ let _=app.emit("native-chat-progress",json!({"stage":"loading","message":"Carregando modelo na memória…"}));
  let mut guard=state.0.lock().await;
  let reuse=guard.as_mut().map(|e|e.model==id&&matches!(e.child.try_wait(),Ok(None))).unwrap_or(false);
  if !reuse{
@@ -77,6 +78,7 @@ pub async fn native_chat(app:AppHandle,state:tauri::State<'_,EngineState>,id:Str
  }
  let e=guard.as_mut().ok_or("Motor indisponível.")?;let url=format!("http://127.0.0.1:{}",e.port);let client=reqwest::Client::builder().connect_timeout(Duration::from_secs(2)).timeout(Duration::from_secs(240)).redirect(reqwest::redirect::Policy::none()).no_proxy().build().map_err(|x|x.to_string())?;
  let start=Instant::now();loop{if !matches!(e.child.try_wait(),Ok(None)){return Err("Motor local encerrou. Verifique memória e compatibilidade da CPU.".into())}if client.get(format!("{url}/health")).bearer_auth(&e.key).timeout(Duration::from_secs(2)).send().await.map(|r|r.status().is_success()).unwrap_or(false){break}if start.elapsed()>Duration::from_secs(90){return Err("Motor local demorou para carregar.".into())}tokio::time::sleep(Duration::from_millis(350)).await}
+ let _=app.emit("native-chat-progress",json!({"stage":"generating","message":"IA local gerando resposta na CPU…"}));
  let mut payload=json!({"model":id,"messages":messages,"max_tokens":max_tokens.clamp(64,1200),"temperature":0.3,"stream":false});
  if json_mode{payload["response_format"]=json!({"type":"json_object"});}
  let response=client.post(format!("{url}/v1/chat/completions")).bearer_auth(&e.key).json(&payload).send().await.map_err(|_|"Falha ou tempo limite na geração local.")?;

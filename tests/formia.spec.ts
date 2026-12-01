@@ -85,3 +85,30 @@ test('upstream gallery opens an actual licensed portfolio template',async({page}
  await expect(preview(page).locator('h1')).toBeVisible();
  await expect(preview(page).locator('img').first()).toHaveAttribute('src',/^data:image\/svg\+xml;base64,/);
 });
+
+test('site creation includes structured sample content, specified accent and accessible scroll animation',async({page})=>{
+ await start(page,'Crie um site cinematográfico de hamburgueria chamada Brasa. Use #aabbcc.');
+ await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();
+ await expect(preview(page).locator('#formia-design-pass')).toHaveCount(1);
+ await expect(preview(page).locator('#formia-motion-pro')).toHaveCount(1);
+ await expect(preview(page).locator('.items article')).toHaveCount(3);
+ await expect(preview(page).getByRole('heading',{name:'Hambúrgueres'})).toBeVisible();
+ await expect.poll(()=>preview(page).locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim())).toBe('#aabbcc');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect.poll(()=>preview(page).locator('.hero-copy').evaluate(e=>getComputedStyle(e).animationName)).not.toBe('formia-enter-pro');
+});
+test('project versions preserve the previous site and allow restoring after reload',async({page})=>{
+ await start(page,'Crie um site para uma hamburgueria chamada Aurora.');
+ await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();
+ const color=await preview(page).locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim());
+ await follow(page,'Mude a cor de destaque para #112233');
+ await expect.poll(()=>preview(page).locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim())).toBe('#112233');
+ await page.reload();
+ await page.locator('.history-title').filter({hasText:'Crie um site para uma hamburgueria'}).click();
+ await page.getByRole('button',{name:'Versões',exact:true}).click();
+ await expect(page.locator('.revision-list')).toContainText('Antes de: Mude a cor');
+ await expect(page.frameLocator('iframe[title="Prévia da versão anterior"]').locator('h1')).toBeVisible();
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Restaurar versão'}).click();
+ await expect.poll(()=>preview(page).locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim())).toBe(color);
+});
