@@ -1,4 +1,4 @@
-# Formia V0.10 · Community
+# Formia V0.11 · Community
 
 Desktop website assistant for low-spec computers. The Windows application starts with Formia Lite (a deterministic offline assistant, not a generative language model). Local HTML generation, editing, embedded images, video frames, audit and export have no API fees.
 
@@ -40,9 +40,12 @@ npm test
 ```
 GitHub Actions typechecks and builds the frontend, executes offline Chromium smoke tests (conversation, site generation, patches, persistence, templates, layout audit, video frame extraction, viewport), checks Python syntax, builds the native executable and checks process startup. A successful build does not certify every external provider, model or physical PC. Do not claim full runtime compatibility without real hardware tests.
 
-## V0.10 additions
+## V0.11 additions
 
 - Local setup shows CPU/RAM and recommended model, installation stages, byte-based model download progress, approximate remaining time and cancellation. WinGet installation progress is indeterminate; actual download speed is network-dependent. Supported local models: Qwen 2.5 0.5B, 1.5B, 3B and 7B.
 - Chats can be renamed, pinned, archived, restored, deleted, locked against editing (not encrypted), and exported as HTML. A public snapshot requires explicit consent and a separate Netlify site with configured credentials. No automatic hosting service is bundled.
 - Design catalog incorporates 141 UX guidelines, 34 landing patterns and 74 font pairings adapted from UI/UX Pro Max under MIT; Pagehaus portfolio template is adapted under MIT. See licenses/ for notices. Original demos use replaceable CSS illustrations, not licensed photographic stock. Templates include sample copy, not verified claims about a real business.
 - Browser regression tests include chat controls, offline briefing, simulated provider throttling and hardware progress, and share export. Mocked integration tests do not certify actual third-party availability or a successful download on every PC.
+
+## V0.11 — portable Windows package
+Extract the entire ZIP, including the engine folder, and start formia.exe. The pinned llama.cpp CPU engine is distributed with the application (MIT license); no separate WinGet or Ollama install is needed for Formia AI. Click Ativar IA local and choose the official Qwen 2.5 0.5B or 1.5B Q4_K_M GGUF. Downloads are resumable and SHA-256 checked. Internet is required for the initial model download; inference is local. Ollama remains an optional legacy provider. New MIT-licensed static template adaptations from Novpix and Freeframe include inline styles and artwork. They contain demo copy in English, example business details and no real reservation backend; review and personalize before publishing. See licenses/.

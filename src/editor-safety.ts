@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-const raster=/^data:image\/(?:png|jpe?g|webp|gif|avif);base64,[a-z0-9+/=]+$/i;
+const raster=/^data:image\/(?:png|jpe?g|webp|gif|avif|svg\+xml);base64,[a-z0-9+/=]+$/i;
 const validLink=(s:string)=>{try{const u=new URL(s);return ['https:','http:','mailto:','tel:'].includes(u.protocol)}catch{return /^#[\w:.-]*$/.test(s)||/^(?:\.\.?\/)?[a-z0-9_./-]+(?:#[\w:.-]+)?$/i.test(s)}};
 export function editorCss(css:string,localOnly=true){
  // Preserve ordinary CSS, including responsive rules and keyframes. Remote stylesheets

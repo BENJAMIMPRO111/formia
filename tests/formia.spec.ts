@@ -5,7 +5,7 @@ async function follow(page:Page,text:string){await page.getByPlaceholder('Conver
 const preview=(page:Page)=>page.frameLocator('iframe[title="Prévia isolada do site"]');
 test('offline greeting is a conversation, not a website',async({page})=>{const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await start(page,'oi');await expect(page.locator('.message.assistant')).toContainText('Olá! Podemos conversar');await expect(page.locator('iframe[title="Prévia isolada do site"]')).toHaveCount(0);expect(errors).toEqual([])});
 test('offline creates, edits and persists an actual responsive page',async({page})=>{await start(page,'Crie um site para uma hamburgueria chamada Aurora.');await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();await follow(page,'Mude a cor de destaque para #112233');await expect(page.locator('.message.assistant').last()).toContainText('Cor de destaque atualizada');await expect.poll(()=>preview(page).locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim())).toBe('#112233');await page.getByRole('button',{name:'Desktop',exact:true}).click();await expect.poll(()=>preview(page).locator('html').evaluate(e=>e.scrollWidth)).toBeLessThanOrEqual(377);await page.reload();await page.locator('.projectlist button').filter({hasText:'Crie um site para uma hamburgueria'}).click();await expect.poll(()=>preview(page).locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim())).toBe('#112233')});
-test('template opens editable page and local vision checks five widths',async({page})=>{await page.goto('/');await page.locator('nav').getByRole('button',{name:'Templates',exact:true}).click();await page.locator('.templategrid article').filter({hasText:'Gastronomia'}).getByRole('button',{name:'Usar template'}).click();await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();await page.getByRole('button',{name:'Auditar',exact:true}).click();await page.getByRole('button',{name:'Auditar cinco resoluções'}).click();await expect(page.locator('.audit-row')).toHaveCount(5);await expect(page.locator('.audit-row').first()).toContainText('320px');await expect(page.locator('.audit-row').first()).toContainText('Sem overflow')});
+test('template opens editable page and local vision checks five widths',async({page})=>{await page.goto('/');await page.locator('nav').getByRole('button',{name:'Templates',exact:true}).click();await page.locator('.templategrid article').filter({has:page.getByRole('heading',{name:'Gastronomia',exact:true})}).getByRole('button',{name:'Usar template'}).click();await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();await page.getByRole('button',{name:'Auditar',exact:true}).click();await page.getByRole('button',{name:'Auditar cinco resoluções'}).click();await expect(page.locator('.audit-row')).toHaveCount(5);await expect(page.locator('.audit-row').first()).toContainText('320px');await expect(page.locator('.audit-row').first()).toContainText('Sem overflow')});
 test('local video is decoded into frames and appended without replacing the existing site',async({page})=>{await start(page,'Crie um site para uma hamburgueria chamada Aurora.');await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();await page.getByLabel('Anexar vídeo',{exact:true}).setInputFiles({name:'fixture.webm',mimeType:'video/webm',buffer:Buffer.from(fixture,'base64')});await follow(page,'Adicione uma animação por frames do vídeo na rolagem');await expect(page.locator('.message.assistant').last()).toContainText('Transformei o vídeo anexado');await expect(preview(page).locator('.formia-sequence')).toHaveCount(1);await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();const bg=await preview(page).locator('.formia-sequence').evaluate(e=>getComputedStyle(e).backgroundImage);expect(bg).toContain('data:image/')});
 test('small viewport has no application-level horizontal overflow',async({page})=>{await page.setViewportSize({width:640,height:480});await page.goto('/');await expect(page.getByLabel('Mensagem',{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(640)});
 test('conversation mode cannot generate a site',async({page})=>{await page.goto('/');await page.getByRole('button',{name:'Assistente',exact:true}).click();await page.getByLabel('Mensagem',{exact:true}).fill('Crie um site para uma empresa');await page.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await expect(page.locator('.message.assistant')).toBeVisible();await expect(page.locator('iframe[title="Prévia isolada do site"]')).toHaveCount(0)});
@@ -56,9 +56,9 @@ test('hardware recommendation and real progress UI contract',async({page})=>{
   const callbacks:Record<number,(value:unknown)=>void>={};let next=0;
   (window as any).__TAURI_INTERNALS__={transformCallback:(cb:(v:unknown)=>void)=>{callbacks[++next]=cb;return next},invoke:async(cmd:string,args:any)=>{
    if(cmd==='hardware_profile')return {ram:8*1024**3,available:4*1024**3,cpu:'Test CPU',threads:4,model:'qwen2.5:1.5b'};
-   if(cmd==='ollama_models')return [];
+   if(cmd==='native_models')return [];
    if(cmd==='plugin:event|listen')return 1;
-   if(cmd==='setup_local_ai'){for(const cb of Object.values(callbacks))cb({payload:{stage:'download',message:'pulling model',completed:50,total:100,elapsed:2}});await new Promise(r=>setTimeout(r,1200));return args.model}
+   if(cmd==='setup_native_ai'){for(const cb of Object.values(callbacks))cb({payload:{stage:'download',message:'pulling model',completed:50,total:100,elapsed:2}});await new Promise(r=>setTimeout(r,1200));return args.id}
    return undefined;
   }};
  });
@@ -68,7 +68,7 @@ test('hardware recommendation and real progress UI contract',async({page})=>{
  await page.getByRole('button',{name:'Instalar e usar modelo'}).click();
  await expect(page.locator('.install-progress')).toContainText('50%');
  await expect(page.locator('.install-progress')).toContainText('100%');
- await expect(page.getByLabel('Modelo de inteligência artificial').first()).toHaveValue('ollama');
+ await expect(page.getByLabel('Modelo de inteligência artificial').first()).toHaveValue('native');
 });
 test('share exports a static conversation without publishing',async({page})=>{
  await start(page,'oi');await page.locator('.chathead').getByRole('button',{name:'Opções de Nova conversa'}).click();
@@ -76,4 +76,12 @@ test('share exports a static conversation without publishing',async({page})=>{
  await expect(page.getByRole('dialog',{name:'Compartilhar conversa'})).toBeVisible();
  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Baixar conversa HTML'}).click();
  expect((await download).suggestedFilename()).toMatch(/\.html$/);
+});
+
+test('upstream gallery opens an actual licensed portfolio template',async({page})=>{
+ await page.goto('/');await page.locator('nav').getByRole('button',{name:'Templates',exact:true}).click();
+ const card=page.locator('.templategrid article').filter({hasText:'Portfólio editorial'});await expect(card).toBeVisible();
+ await card.getByRole('button',{name:'Usar template'}).click();
+ await expect(preview(page).locator('h1')).toBeVisible();
+ await expect(preview(page).locator('img').first()).toHaveAttribute('src',/^data:image\/svg\+xml;base64,/);
 });
