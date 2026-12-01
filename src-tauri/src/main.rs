@@ -1,5 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use serde_json::{json,Value};
+use tauri::Emitter;
+use std::sync::atomic::{AtomicBool,Ordering};
+static SETUP_RUNNING:AtomicBool=AtomicBool::new(false);
+static SETUP_CANCEL:AtomicBool=AtomicBool::new(false);
 #[tauri::command]
 async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>,max_tokens:Option<u32>,json_mode:Option<bool>) -> Result<String,String>{
  if model.trim().is_empty() || messages.len()>24 || messages.iter().map(|v|v.to_string().len()).sum::<usize>()>350000 {return Err("Contexto ou modelo inválido.".into());}
@@ -18,14 +22,16 @@ async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>,m
  client.post(url).json(&payload)
  }else{
  let mut payload=json!({"model":model,"messages":messages,"stream":false,"max_tokens":limit});
- if provider=="openrouter"{payload["provider"]=json!({"allow_fallbacks":false,"max_price":{"prompt":0,"completion":0}});}
+ if provider=="openrouter"{payload["provider"]=json!({"allow_fallbacks":true,"max_price":{"prompt":0,"completion":0}});}
  client.post(url).json(&payload)
  };
  if provider!="ollama"&&provider!="anthropic"{request=request.bearer_auth(key);}
  let response=request.send().await.map_err(|e|if e.is_timeout(){"O modelo demorou demais. Tente um modelo menor ou Formia Lite.".to_owned()}else if provider=="ollama"{"Ollama não está em execução. Use Formia Lite sem configuração ou inicie o Ollama.".to_owned()}else{"Não foi possível acessar a API selecionada. Confira sua conexão.".to_owned()})?;
  let status=response.status().as_u16();
+ if status==429 && provider=="openrouter"{let retry=response.headers().get("retry-after").and_then(|v|v.to_str().ok()).unwrap_or("").to_string();let v:Value=response.json().await.unwrap_or(json!({}));let msg=v["error"]["message"].as_str().unwrap_or("").to_lowercase();let upstream=v["error"]["metadata"]["provider_name"].is_string()||msg.contains("upstream")||msg.contains("provider");let daily=msg.contains("per-day")||msg.contains("daily")||msg.contains("per day");return Err(if daily{"OPENROUTER_DAILY: Cota diária da conta atingida.".into()}else if upstream{"OPENROUTER_BUSY: Modelo gratuito temporariamente ocupado; isso não significa que seus créditos acabaram.".into()}else{format!("OPENROUTER_RATE: Limite temporário de requisições. {}",if retry.is_empty(){"Tente novamente depois.".to_owned()}else{format!("Retry-After: {}.",retry.chars().take(60).collect::<String>())})});}
  if !(200..300).contains(&status){return Err(match status{401|403=>"Chave inválida ou acesso não autorizado.".into(),402=>"Saldo ou plano insuficiente no provedor.".into(),429=>"Limite de utilização do provedor atingido. Use Lite sem cobrança ou tente mais tarde.".into(),404=>"Modelo não encontrado. Selecione outro modelo.".into(),_=>format!("Provedor retornou HTTP {}.",status)});}
  let body:Value=response.json().await.map_err(|_|"Resposta inválida do provedor.")?;
+ if body["error"]["code"]==429{return Err("OPENROUTER_BUSY: O modelo respondeu com limite temporário.".into());}
  if provider=="anthropic"{return body["content"].as_array().map(|a|a.iter().filter_map(|v|v["text"].as_str()).collect::<Vec<_>>().join("\n")).filter(|s|!s.is_empty()).ok_or_else(||"Resposta sem texto.".into());}
  if provider=="ollama"{return body["message"]["content"].as_str().map(str::to_owned).ok_or_else(||"Resposta local sem texto.".into());}
  body["choices"][0]["message"]["content"].as_str().map(str::to_owned).ok_or_else(||"Resposta sem texto.".into())
@@ -171,33 +177,68 @@ async fn advanced_local(task:String,text:Option<String>,bytes:Option<Vec<u8>>)->
  Ok(json!({"data":format!("data:{};base64,{}",mime,base64::engine::general_purpose::STANDARD.encode(data))}))
 }
 #[tauri::command]
-async fn setup_local_ai()->Result<String,String>{
+async fn setup_local_ai(app:tauri::AppHandle,model:String)->Result<String,String>{
+ if !["qwen2.5:0.5b","qwen2.5:1.5b","qwen2.5:3b","qwen2.5:7b"].contains(&model.as_str()){return Err("Modelo local não reconhecido.".into());}
+ if SETUP_RUNNING.swap(true,Ordering::SeqCst){return Err("Já existe uma instalação em andamento.".into());}
+ struct Guard;impl Drop for Guard{fn drop(&mut self){SETUP_RUNNING.store(false,Ordering::SeqCst);}}
+ let _guard=Guard;SETUP_CANCEL.store(false,Ordering::SeqCst);
+ let progress=|stage:&str,message:&str|{let _=app.emit("local-setup-progress",json!({"stage":stage,"message":message}));};
+ progress("checking","Verificando instalação e serviço local.");
  #[cfg(target_os="windows")]
  {
  let client=reqwest::Client::builder().connect_timeout(std::time::Duration::from_secs(4)).timeout(std::time::Duration::from_secs(900)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
  let ping=reqwest::Client::builder().timeout(std::time::Duration::from_secs(3)).build().map_err(|_|"Falha de conexão.")?;
  if ping.get("http://127.0.0.1:11434/api/tags").send().await.map(|r|r.status().is_success()).unwrap_or(false)==false{
- tauri::async_runtime::spawn_blocking(||->Result<(),String>{
+ let app_install=app.clone();
+ tauri::async_runtime::spawn_blocking(move ||->Result<(),String>{
  use std::os::windows::process::CommandExt;
  let candidate=std::env::var_os("LOCALAPPDATA").map(|p|std::path::PathBuf::from(p).join("Programs/Ollama/ollama.exe"));
  if !candidate.as_ref().map(|p|p.is_file()).unwrap_or(false){
+ let _=app_install.emit("local-setup-progress",json!({"stage":"installing","message":"Instalando Ollama pelo WinGet. O instalador não informa porcentagem."}));
  let mut child=std::process::Command::new("winget.exe").args(["install","--id","Ollama.Ollama","--exact","--source","winget","--silent","--accept-package-agreements","--accept-source-agreements","--disable-interactivity"]).creation_flags(0x08000000).spawn().map_err(|_|"WinGet não está disponível neste Windows. Use o modo Lite ou instale Ollama pelo site oficial.")?;
- let start=std::time::Instant::now();loop{if let Some(st)=child.try_wait().map_err(|_|"Falha ao instalar Ollama.")?{if !st.success()&&!candidate.as_ref().map(|p|p.is_file()).unwrap_or(false){return Err("WinGet não concluiu a instalação. Verifique permissões e espaço livre.".into());}break;}if start.elapsed().as_secs()>300{let _=child.kill();let _=child.wait();return Err("Instalação excedeu o limite de tempo.".into());}std::thread::sleep(std::time::Duration::from_millis(500));}
+ let start=std::time::Instant::now();loop{if SETUP_CANCEL.load(Ordering::SeqCst){let _=child.kill();let _=child.wait();return Err("Instalação interrompida. O instalador do sistema pode ainda estar concluindo.".into());}let _=app_install.emit("local-setup-progress",json!({"stage":"installing","message":"Aguardando instalador do Windows","elapsed":start.elapsed().as_secs()}));if let Some(st)=child.try_wait().map_err(|_|"Falha ao instalar Ollama.")?{if !st.success()&&!candidate.as_ref().map(|p|p.is_file()).unwrap_or(false){return Err("WinGet não concluiu a instalação. Verifique permissões e espaço livre.".into());}break;}if start.elapsed().as_secs()>600{let _=child.kill();let _=child.wait();return Err("Instalação excedeu o limite de tempo.".into());}std::thread::sleep(std::time::Duration::from_millis(500));}
  }
  let exe=candidate.filter(|p|p.is_file()).unwrap_or_else(||std::path::PathBuf::from("ollama.exe"));
  let _=std::process::Command::new(exe).arg("serve").env("OLLAMA_HOST","127.0.0.1:11434").creation_flags(0x08000000).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn();
  Ok(())
  }).await.map_err(|_|"Falha na instalação.")??;
  }
- let ready=tauri::async_runtime::spawn_blocking(||{let start=std::time::Instant::now();while start.elapsed().as_secs()<45{if std::net::TcpStream::connect_timeout(&"127.0.0.1:11434".parse().unwrap(),std::time::Duration::from_secs(1)).is_ok(){return true;}std::thread::sleep(std::time::Duration::from_millis(500));}false}).await.map_err(|_|"Falha na inicialização.")?;
+ progress("starting","Aguardando o serviço Ollama iniciar.");
+ let ready=tauri::async_runtime::spawn_blocking(||{let start=std::time::Instant::now();while start.elapsed().as_secs()<45{if SETUP_CANCEL.load(Ordering::SeqCst){return false;}if std::net::TcpStream::connect_timeout(&"127.0.0.1:11434".parse().unwrap(),std::time::Duration::from_secs(1)).is_ok(){return true;}std::thread::sleep(std::time::Duration::from_millis(500));}false}).await.map_err(|_|"Falha na inicialização.")?;
  if !ready{return Err("Ollama foi instalado, mas não iniciou. Reabra o aplicativo ou tente de novo.".into());}
- let response=client.post("http://127.0.0.1:11434/api/pull").json(&json!({"model":"qwen2.5:1.5b","stream":false})).send().await.map_err(|_|"Não foi possível baixar o modelo local.")?;
+ if SETUP_CANCEL.load(Ordering::SeqCst){return Err("Instalação cancelada.".into());}
+ progress("download","Conectando ao catálogo de modelos.");
+ let mut response=client.post("http://127.0.0.1:11434/api/pull").json(&json!({"model":model,"stream":true})).send().await.map_err(|_|"Não foi possível iniciar o download do modelo.")?;
  if !response.status().is_success(){return Err(format!("Download do modelo: HTTP {}",response.status().as_u16()));}
- let body:Value=response.json().await.map_err(|_|"Resposta de download inválida.")?;
- if body["status"]!="success"{return Err("O download não foi confirmado.".into());}
- return Ok("qwen2.5:1.5b".into());
+ let mut buffer=Vec::<u8>::new();let mut layers=std::collections::HashMap::<String,(u64,u64)>::new();let mut success=false;let started=std::time::Instant::now();
+ loop{
+ if SETUP_CANCEL.load(Ordering::SeqCst){return Err("Download cancelado. Você pode retomá-lo depois.".into());}
+ let chunk=response.chunk().await.map_err(|_|"Conexão interrompida durante o download. Tente retomar.")?;
+ let Some(chunk)=chunk else{break};buffer.extend_from_slice(&chunk);
+ if buffer.len()>1_000_000{return Err("Resposta de progresso inválida.".into());}
+ while let Some(pos)=buffer.iter().position(|b|*b==b'\n'){
+ let line:Vec<u8>=buffer.drain(..=pos).collect();let Ok(v)=serde_json::from_slice::<Value>(&line) else{continue};
+ if v["error"].is_string(){return Err("Ollama informou falha no download. Verifique espaço em disco e rede.".into());}
+ let status=v["status"].as_str().unwrap_or("download");
+ if let (Some(d),Some(t))=(v["digest"].as_str(),v["total"].as_u64()){layers.insert(d.to_owned(),(v["completed"].as_u64().unwrap_or(0).min(t),t));}
+ let completed:u64=layers.values().map(|v|v.0).sum();let total:u64=layers.values().map(|v|v.1).sum();
+ let _=app.emit("local-setup-progress",json!({"stage":"download","message":status,"completed":completed,"total":total,"elapsed":started.elapsed().as_secs()}));
+ if status=="success"{success=true;break;}
+ }
+ if success{break;}
+ }
+ if !success{if let Ok(v)=serde_json::from_slice::<Value>(&buffer){success=v["status"]=="success";}}
+ if !success{return Err("O download terminou sem confirmação de sucesso.".into());}
+ progress("ready","Modelo instalado e pronto para usar.");
+ return Ok(model);
  }
  #[cfg(not(target_os="windows"))]
  {Err("Instalação guiada disponível nesta versão apenas no Windows.".into())}
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local,ollama_models,setup_local_ai]).run(tauri::generate_context!()).expect("error running Formia");}
+#[tauri::command]
+fn cancel_local_setup(){SETUP_CANCEL.store(true,Ordering::SeqCst);}
+#[tauri::command]
+fn hardware_profile()->Value{let mut sys=sysinfo::System::new_all();sys.refresh_all();let ram=sys.total_memory();let available=sys.available_memory();let cpu=sys.cpus().first().map(|c|c.brand()).unwrap_or("CPU não identificada");let model=if ram<6*1024*1024*1024{"qwen2.5:0.5b"}else if ram<12*1024*1024*1024{"qwen2.5:1.5b"}else if ram<24*1024*1024*1024{"qwen2.5:3b"}else{"qwen2.5:7b"};json!({"ram":ram,"available":available,"cpu":cpu,"threads":sys.cpus().len(),"model":model})}
+#[tauri::command]
+async fn free_models(key:String)->Result<Vec<Value>,String>{let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(15)).build().map_err(|_|"Falha de conexão.")?;let r=client.get("https://openrouter.ai/api/v1/models").send().await.map_err(|_|"Catálogo indisponível.")?.error_for_status().map_err(|_|"Catálogo indisponível.")?;let body:Value=r.json().await.map_err(|_|"Catálogo inválido.")?;let _=key;Ok(body["data"].as_array().map(|a|a.iter().filter(|m|m["id"].as_str().map(|id|id.ends_with(":free")).unwrap_or(false)).filter_map(|m|Some(json!({"id":m["id"].as_str()?,"name":m["name"].as_str().unwrap_or("Modelo gratuito"),"context":m["context_length"]}))).take(60).collect()).unwrap_or_default())}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local,ollama_models,setup_local_ai,cancel_local_setup,hardware_profile,free_models]).run(tauri::generate_context!()).expect("error running Formia");}
