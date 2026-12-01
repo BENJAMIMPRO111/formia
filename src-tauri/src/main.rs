@@ -1,10 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use serde_json::{json,Value};
 #[tauri::command]
-async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>,max_tokens:Option<u32>) -> Result<String,String>{
+async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>,max_tokens:Option<u32>,json_mode:Option<bool>) -> Result<String,String>{
  if model.trim().is_empty() || messages.len()>24 || messages.iter().map(|v|v.to_string().len()).sum::<usize>()>350000 {return Err("Contexto ou modelo inválido.".into());}
  let limit=max_tokens.unwrap_or(2200).clamp(128,4096);
- let url=match provider.as_str(){"openai"=>"https://api.openai.com/v1/chat/completions","ollama"=>"http://127.0.0.1:11434/v1/chat/completions","openrouter"=>"https://openrouter.ai/api/v1/chat/completions","anthropic"=>"https://api.anthropic.com/v1/messages","deepseek"=>"https://api.deepseek.com/chat/completions",_=>return Err("Provedor inválido.".into())};
+ let url=match provider.as_str(){"openai"=>"https://api.openai.com/v1/chat/completions","ollama"=>"http://127.0.0.1:11434/api/chat","openrouter"=>"https://openrouter.ai/api/v1/chat/completions","anthropic"=>"https://api.anthropic.com/v1/messages","deepseek"=>"https://api.deepseek.com/chat/completions",_=>return Err("Provedor inválido.".into())};
  if provider!="ollama" && key.trim().is_empty(){return Err("Adicione a chave do provedor em Configurações ou selecione Formia Lite (sem chave).".into());}
  if provider=="openrouter" && model!="openrouter/free" && !model.ends_with(":free"){return Err("O modo OpenRouter gratuito aceita somente modelos :free ou openrouter/free.".into());}
  let client=reqwest::Client::builder().connect_timeout(std::time::Duration::from_secs(8)).timeout(std::time::Duration::from_secs(240)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha ao iniciar conexão.")?;
@@ -12,6 +12,10 @@ async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>,m
  let system=messages.iter().filter(|m|m["role"]=="system").filter_map(|m|m["content"].as_str()).collect::<Vec<_>>().join("\n");
  let history:Vec<Value>=messages.into_iter().filter(|m|m["role"]!="system").collect();
  client.post(url).header("x-api-key",&key).header("anthropic-version","2023-06-01").json(&json!({"model":model,"system":system,"messages":history,"max_tokens":limit}))
+ }else if provider=="ollama"{
+ let mut payload=json!({"model":model,"messages":messages,"stream":false,"keep_alive":"2m","options":{"num_ctx":6144,"num_predict":limit,"temperature":0.3}});
+ if json_mode.unwrap_or(false){payload["format"]=json!("json");}
+ client.post(url).json(&payload)
  }else{
  let mut payload=json!({"model":model,"messages":messages,"stream":false,"max_tokens":limit});
  if provider=="openrouter"{payload["provider"]=json!({"allow_fallbacks":false,"max_price":{"prompt":0,"completion":0}});}
@@ -23,6 +27,7 @@ async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>,m
  if !(200..300).contains(&status){return Err(match status{401|403=>"Chave inválida ou acesso não autorizado.".into(),402=>"Saldo ou plano insuficiente no provedor.".into(),429=>"Limite de utilização do provedor atingido. Use Lite sem cobrança ou tente mais tarde.".into(),404=>"Modelo não encontrado. Selecione outro modelo.".into(),_=>format!("Provedor retornou HTTP {}.",status)});}
  let body:Value=response.json().await.map_err(|_|"Resposta inválida do provedor.")?;
  if provider=="anthropic"{return body["content"].as_array().map(|a|a.iter().filter_map(|v|v["text"].as_str()).collect::<Vec<_>>().join("\n")).filter(|s|!s.is_empty()).ok_or_else(||"Resposta sem texto.".into());}
+ if provider=="ollama"{return body["message"]["content"].as_str().map(str::to_owned).ok_or_else(||"Resposta local sem texto.".into());}
  body["choices"][0]["message"]["content"].as_str().map(str::to_owned).ok_or_else(||"Resposta sem texto.".into())
 }
 #[tauri::command]
