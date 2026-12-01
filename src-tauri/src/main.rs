@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use serde_json::{json,Value};
+mod native_ai;
+use tauri::Manager;
 use tauri::Emitter;
 use std::sync::atomic::{AtomicBool,Ordering};
 static SETUP_RUNNING:AtomicBool=AtomicBool::new(false);
@@ -262,4 +264,4 @@ async fn free_quota(key:String)->Result<Value,String>{
  let v:Value=response.json().await.map_err(|_|"Resposta inválida.")?;
  Ok(json!({"daily":v["data"]["free_model_daily_requests"],"freeTier":v["data"]["is_free_tier"],"usage":v["data"]["usage_daily"]}))
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local,ollama_models,setup_local_ai,cancel_local_setup,hardware_profile,free_models,publish_chat,free_quota]).run(tauri::generate_context!()).expect("error running Formia");}
+fn main(){tauri::Builder::default().manage(native_ai::EngineState::default()).invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local,ollama_models,setup_local_ai,cancel_local_setup,hardware_profile,free_models,publish_chat,free_quota,native_ai::native_models,native_ai::setup_native_ai,native_ai::cancel_native_setup,native_ai::native_chat]).build(tauri::generate_context!()).expect("error building Formia").run(|app,event|{if matches!(event,tauri::RunEvent::Exit){app.state::<native_ai::EngineState>().stop();}});}

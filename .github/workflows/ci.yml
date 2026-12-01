@@ -47,10 +47,26 @@ jobs:
         run: npm run tauri -- icon public/logo.svg
       - name: Compile desktop application
         run: npm run tauri -- build --no-bundle
+      - name: Package pinned portable CPU inference engine
+        shell: pwsh
+        run: |
+          $url = "https://github.com/ggml-org/llama.cpp/releases/download/b12909/llama-b12909-bin-win-cpu-x64.zip"
+          Invoke-WebRequest -Uri $url -OutFile llama.zip
+          if ((Get-FileHash llama.zip -Algorithm SHA256).Hash.ToLower() -ne "8b4156e15bedbca7cc9b3c60ec27e11624bc74f9fcc6970eb47071905f9b1116") { throw "Engine SHA256 mismatch" }
+          Expand-Archive llama.zip -DestinationPath engine-unpacked
+          $server = Get-ChildItem engine-unpacked -Recurse -Filter llama-server.exe | Select-Object -First 1
+          if (!$server) { throw "llama-server.exe absent" }
+          New-Item -ItemType Directory -Force portable/engine | Out-Null
+          Copy-Item (Join-Path $server.Directory.FullName "*") portable/engine -Recurse
+          Copy-Item src-tauri/target/release/formia.exe portable/
+          Copy-Item licenses portable/licenses -Recurse
+          Copy-Item LICENSE portable/
+          & portable/engine/llama-server.exe --version
+          if ($LASTEXITCODE -ne 0) { throw "Portable engine did not start" }
       - name: Verify that the compiled desktop process starts
         shell: pwsh
         run: |
-          $process = Start-Process -FilePath (Resolve-Path "src-tauri/target/release/formia.exe") -PassThru
+          $process = Start-Process -FilePath (Resolve-Path "portable/formia.exe") -PassThru
           try {
             Start-Sleep -Seconds 8
             if ($process.HasExited) { throw "Formia exited with code $($process.ExitCode)" }
@@ -61,5 +77,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: formia-windows-experimental
-          path: src-tauri/target/release/formia.exe
+          path: portable/
           if-no-files-found: error
