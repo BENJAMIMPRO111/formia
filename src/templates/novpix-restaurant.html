@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ember &amp; Olive — Wood-fired Kitchen &amp; Wine Bar</title>
+  <meta name="description" content="Ember & Olive is a neighbourhood wood-fired kitchen serving seasonal plates, hand-rolled pasta and natural wine. Book a table tonight.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ember & Olive — Wood-fired Kitchen & Wine Bar">
+  <meta property="og:description" content="Seasonal plates, hand-rolled pasta and natural wine, cooked over live fire.">
+  
+  <meta name="theme-color" content="#241510">
+  
+  
+  
+  
+  
+  
+  
+<!-- Adapted from Novpix/free-html-templates/templates/restaurant
+MIT License
+
+Copyright (c) 2026 Novpix LLC (ZumaTools)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--><style>/* Ember & Olive — restaurant template by ZumaTools (MIT)
+   Recolour everything by editing the custom properties below. */
+:root {
+  --brand: #a63a0d;          /* terracotta */
+  --brand-ink: #ffffff;      /* text on brand */
+  --accent: #5b6b2f;         /* olive */
+  --gold: #d9a441;
+  --bg: #fbf5ec;
+  --surface: #ffffff;
+  --surface-2: #f4eadb;
+  --dark: #241510;           /* espresso sections */
+  --dark-text: #f6ecdf;
+  --text: #2a1a12;
+  --muted: #6b5546;
+  --line: #e6d8c4;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 20px 50px -25px rgba(60, 25, 5, .35);
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wrap: 1180px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 1.0625rem/1.65 var(--font-body);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img, svg { max-width: 100%; display: block; }
+img { height: auto; }
+a { color: var(--brand); text-underline-offset: 3px; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; margin: 0 0 .5em; letter-spacing: -.01em; }
+h1 { font-size: clamp(2.6rem, 6.4vw, 5.2rem); font-weight: 500; }
+h2 { font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 500; }
+h3 { font-size: 1.35rem; }
+p { margin: 0 0 1em; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--dark); color: var(--dark-text); padding: .7rem 1rem; border-radius: 8px; z-index: 100; }
+.skip:focus { top: 1rem; }
+.wrap { width: min(var(--wrap), 100% - 2.5rem); margin-inline: auto; }
+.eyebrow { font: 600 .78rem/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; color: var(--brand); display: inline-flex; align-items: center; gap: .7rem; margin-bottom: 1rem; }
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 38rem; }
+.section { padding: clamp(4.5rem, 10vw, 8rem) 0; }
+.section-head { max-width: 40rem; margin-bottom: 3rem; }
+.center { text-align: center; margin-inline: auto; }
+.center .eyebrow::after { content: ""; width: 28px; height: 1px; background: currentColor; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .95rem 1.6rem; border-radius: 999px; font: 600 .98rem/1 var(--font-body); text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: transform .2s, background .2s, color .2s, box-shadow .2s; }
+.btn-primary { background: var(--brand); color: var(--brand-ink); box-shadow: 0 10px 24px -12px var(--brand); }
+.btn-primary:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--brand) 88%, black); }
+.btn-ghost { border-color: currentColor; color: inherit; }
+.btn-ghost:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+.dark .btn-ghost:hover, .hero .btn-ghost:hover { background: var(--dark-text); color: var(--dark); border-color: var(--dark-text); }
+
+/* Header */
+.topbar { background: var(--dark); color: color-mix(in srgb, var(--dark-text) 80%, transparent); font-size: .85rem; }
+.topbar .wrap { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; flex-wrap: wrap; }
+.topbar a { color: inherit; text-decoration: none; }
+.site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 76px; }
+.logo { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--text); font: 600 1.45rem/1 var(--font-display); letter-spacing: -.01em; }
+.logo svg { width: 34px; height: 34px; color: var(--brand); }
+.nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; margin: 0; padding: 0; }
+.nav-links a { color: var(--text); text-decoration: none; font-weight: 500; font-size: .98rem; position: relative; }
+.nav-links a:not(.btn)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--brand); transform: scaleX(0); transition: transform .25s; transform-origin: left; }
+.nav-links a:not(.btn):hover::after, .nav-links a[aria-current="page"]::after { transform: scaleX(1); }
+.nav-links .btn { color: var(--brand-ink); padding: .75rem 1.25rem; }
+.menu-toggle { display: none; background: none; border: 1.5px solid var(--line); border-radius: 12px; width: 46px; height: 46px; cursor: pointer; color: var(--text); }
+.menu-toggle span { display: block; width: 20px; height: 2px; background: currentColor; margin: 4px auto; transition: transform .25s, opacity .25s; }
+.menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* Hero */
+.hero { background: var(--dark); color: var(--dark-text); position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(60% 70% at 85% 40%, color-mix(in srgb, var(--brand) 55%, transparent), transparent 70%),
+  radial-gradient(40% 50% at 10% 100%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%); opacity: .75; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 3rem; align-items: center; padding: clamp(3.5rem, 8vw, 6.5rem) 0; }
+.hero .eyebrow { color: var(--gold); }
+.hero h1 em { font-style: italic; color: var(--gold); font-weight: 400; }
+.hero p.lead { color: color-mix(in srgb, var(--dark-text) 82%, transparent); }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin: 2rem 0 2.5rem; }
+.hero-meta { display: flex; gap: 2.5rem; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.15); padding-top: 1.5rem; }
+.hero-meta strong { display: block; font: 500 1.8rem/1 var(--font-display); color: var(--dark-text); }
+.hero-meta span { font-size: .85rem; color: color-mix(in srgb, var(--dark-text) 70%, transparent); }
+.hero-art { position: relative; aspect-ratio: 1; max-width: 560px; justify-self: center; width: 100%; }
+.hero-art img { width: 100%; filter: drop-shadow(0 40px 60px rgba(0,0,0,.45)); animation: spin 90s linear infinite; }
+.hero-badge { position: absolute; left: -4%; bottom: 8%; background: var(--bg); color: var(--text); border-radius: 16px; padding: .9rem 1.1rem; box-shadow: var(--shadow); display: flex; gap: .8rem; align-items: center; font-size: .9rem; max-width: 240px; }
+.hero-badge b { font-family: var(--font-display); font-size: 1.05rem; display: block; }
+.hero-badge .dot { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+.stamp { position: absolute; right: 2%; top: 4%; width: 120px; height: 120px; color: var(--gold); animation: spin 30s linear infinite reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Marquee strip */
+.strip { background: var(--brand); color: var(--brand-ink); overflow: hidden; white-space: nowrap; font: italic 400 1.4rem/1 var(--font-display); }
+.strip div { display: inline-flex; gap: 2.5rem; padding: 1.1rem 0; animation: marquee 40s linear infinite; }
+.strip span::after { content: "✦"; margin-left: 2.5rem; font-style: normal; font-size: .9rem; opacity: .7; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Story */
+.story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.story-art { position: relative; }
+.story-art .frame { border-radius: 240px 240px var(--radius) var(--radius); overflow: hidden; aspect-ratio: 4/5; background: var(--surface-2); box-shadow: var(--shadow); }
+.story-art .frame img { width: 100%; height: 100%; object-fit: cover; }
+.story-art .small { position: absolute; right: -6%; bottom: -8%; width: 44%; border-radius: 50%; overflow: hidden; border: 8px solid var(--bg); box-shadow: var(--shadow); }
+.signature { font: italic 400 1.6rem/1 var(--font-display); color: var(--brand); margin-top: 1.5rem; }
+.values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+.values div { border-top: 2px solid var(--brand); padding-top: .9rem; }
+.values b { font-family: var(--font-display); font-size: 1.1rem; display: block; }
+.values span { font-size: .92rem; color: var(--muted); }
+
+/* Signature dishes */
+.dishes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.dish { background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); transition: transform .3s, box-shadow .3s; }
+.dish:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+.dish img { aspect-ratio: 1; width: 100%; object-fit: cover; }
+.dish div { padding: 1.2rem 1.3rem 1.4rem; }
+.dish h3 { font-size: 1.2rem; display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; }
+.dish h3 span { color: var(--brand); font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
+.dish p { color: var(--muted); font-size: .93rem; margin: 0; }
+
+/* Dark section */
+.dark { background: var(--dark); color: var(--dark-text); }
+.dark .eyebrow { color: var(--gold); }
+.dark .lead { color: color-mix(in srgb, var(--dark-text) 78%, transparent); }
+
+/* Gallery */
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; gap: 1rem; }
+.gallery figure { margin: 0; border-radius: var(--radius); overflow: hidden; position: relative; }
+.gallery figure:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+.gallery figure:nth-child(4), .gallery figure:nth-child(5), .gallery figure:nth-child(6) { grid-column: span 2; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.gallery figure:hover img { transform: scale(1.06); }
+.gallery figcaption { position: absolute; left: .8rem; bottom: .8rem; background: rgba(20,10,5,.72); color: #fff; font-size: .8rem; padding: .35rem .7rem; border-radius: 999px; backdrop-filter: blur(4px); }
+
+/* Testimonials */
+.quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.quote { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2rem; margin: 0; }
+.quote .stars { color: var(--gold); letter-spacing: .15em; margin-bottom: .8rem; }
+.quote blockquote { margin: 0 0 1.2rem; font: 400 1.18rem/1.5 var(--font-display); }
+.quote figcaption { font-size: .9rem; color: var(--muted); }
+.quote figcaption b { color: var(--text); display: block; }
+
+/* Reservation */
+.reserve { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.hours { list-style: none; padding: 0; margin: 2rem 0 0; }
+.hours li { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; border-bottom: 1px dashed rgba(255,255,255,.2); }
+.hours li span:last-child { font-weight: 600; }
+.hours .closed { opacity: .6; }
+.hours .today { color: var(--gold); }
+.form-card { background: var(--bg); color: var(--text); border-radius: calc(var(--radius) + 6px); padding: clamp(1.5rem, 4vw, 2.75rem); box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+.form-card h3 { font-size: 1.7rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
+.field label { font-size: .85rem; font-weight: 600; }
+.field input, .field select, .field textarea { font: inherit; font-size: 1rem; padding: .8rem .95rem; border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--surface); color: var(--text); width: 100%; min-width: 0; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+.form-note { font-size: .85rem; color: var(--muted); margin: .8rem 0 0; }
+.form-msg { margin-top: 1rem; padding: .9rem 1rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--text); border-left: 4px solid var(--accent); }
+.form-msg[hidden] { display: none; }
+
+/* Visit / map */
+.visit { display: grid; grid-template-columns: 1.3fr .7fr; gap: 1.5rem; }
+.map { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 380px; background: var(--surface-2); border: 1px solid var(--line); }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-pin { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
+.map-pin .card { background: var(--surface); padding: .75rem 1rem; border-radius: 12px; box-shadow: var(--shadow); font-size: .9rem; text-align: center; white-space: nowrap; }
+.map-pin .card b { font-family: var(--font-display); display: block; font-size: 1.05rem; }
+.map-pin .pin { width: 22px; height: 22px; background: var(--brand); border: 4px solid var(--surface); border-radius: 50%; margin-top: .5rem; box-shadow: 0 0 0 8px color-mix(in srgb, var(--brand) 25%, transparent); }
+.info-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2rem; display: flex; flex-direction: column; gap: 1.4rem; }
+.info-card h3 { font-size: 1rem; font-family: var(--font-body); text-transform: uppercase; letter-spacing: .14em; color: var(--brand); margin: 0 0 .3rem; }
+.info-card p { margin: 0; }
+
+/* CTA */
+.cta { background: var(--brand); color: var(--brand-ink); border-radius: calc(var(--radius) + 10px); padding: clamp(2.5rem, 6vw, 4.5rem); display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; position: relative; overflow: hidden; }
+.cta::after { content: ""; position: absolute; right: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%; border: 40px solid rgba(255,255,255,.08); }
+.cta h2 { margin: 0; }
+.cta .btn { background: var(--bg); color: var(--text); position: relative; z-index: 1; }
+
+/* Footer */
+.site-footer { background: var(--dark); color: color-mix(in srgb, var(--dark-text) 75%, transparent); padding: 4.5rem 0 2rem; margin-top: 0; }
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 2.5rem; }
+.site-footer .logo { color: var(--dark-text); }
+.site-footer h2 { font: 600 .8rem/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; }
+.site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { color: var(--dark-text); text-decoration: underline; }
+.news { display: flex; gap: .5rem; margin-top: .8rem; }
+.news input { flex: 1; min-width: 0; padding: .8rem 1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: var(--dark-text); font: inherit; }
+.news input::placeholder { color: color-mix(in srgb, var(--dark-text) 60%, transparent); }
+.news .btn { padding: .8rem 1.2rem; }
+.socials { display: flex; gap: .6rem; margin-top: 1.2rem; }
+.socials a { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); display: grid; place-items: center; }
+.socials svg { width: 18px; height: 18px; }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,.12); margin-top: 3rem; padding-top: 1.5rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .85rem; }
+
+/* Menu page */
+.page-hero { background: var(--dark); color: var(--dark-text); text-align: center; padding: clamp(4rem, 9vw, 7rem) 0 clamp(3rem, 6vw, 5rem); position: relative; overflow: hidden; }
+.page-hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 80% at 50% 0%, color-mix(in srgb, var(--brand) 50%, transparent), transparent 70%); }
+.page-hero > * { position: relative; }
+.page-hero .eyebrow { color: var(--gold); }
+.page-hero .lead { color: color-mix(in srgb, var(--dark-text) 80%, transparent); margin-inline: auto; }
+.menu-tabs { position: sticky; top: 76px; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.menu-tabs .wrap { display: flex; gap: .5rem; overflow-x: auto; padding: .9rem 0; scrollbar-width: none; }
+.menu-tabs a { flex: none; padding: .55rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--line); text-decoration: none; color: var(--text); font-weight: 600; font-size: .92rem; }
+.menu-tabs a:hover, .menu-tabs a.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; justify-content: center; margin-top: 2rem; font-size: .9rem; }
+.legend span { display: inline-flex; align-items: center; gap: .45rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: 0 0 1rem; }
+.filters button { font: 600 .88rem/1 var(--font-body); padding: .6rem 1rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.menu-cat { padding: 4rem 0 1rem; scroll-margin-top: 150px; }
+.menu-cat-head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; border-bottom: 2px solid var(--text); padding-bottom: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.menu-cat-head h2 { margin: 0; }
+.menu-cat-head p { margin: 0; color: var(--muted); max-width: 26rem; }
+.menu-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; list-style: none; padding: 0; margin: 0; }
+.menu-item { padding: 1.3rem 0; border-bottom: 1px dashed var(--line); }
+.menu-item[hidden] { display: none; }
+.mi-top { display: flex; align-items: baseline; gap: .6rem; }
+.mi-top h3 { font-size: 1.22rem; margin: 0; }
+.mi-top .dots { flex: 1; border-bottom: 2px dotted color-mix(in srgb, var(--muted) 50%, transparent); transform: translateY(-4px); min-width: 1rem; }
+.mi-top .price { font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+.menu-item p { margin: .35rem 0 .5rem; color: var(--muted); font-size: .95rem; }
+.tags { display: flex; gap: .35rem; flex-wrap: wrap; }
+.tag { font: 700 .68rem/1 var(--font-body); letter-spacing: .06em; padding: .32rem .5rem; border-radius: 6px; text-transform: uppercase; }
+.tag-v { background: #e3efd3; color: #33501a; }
+.tag-vg { background: #d3ecd9; color: #14532d; }
+.tag-gf { background: #fbead0; color: #7a4a06; }
+.tag-df { background: #dde9f6; color: #1d3f66; }
+.tag-sp { background: #fbdcd4; color: #8f1d0a; }
+.tag-new { background: var(--brand); color: var(--brand-ink); }
+.menu-feature { display: grid; grid-template-columns: 180px 1fr; gap: 1.5rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin: 2rem 0 0; }
+.menu-feature img { border-radius: 12px; aspect-ratio: 1; object-fit: cover; }
+.menu-feature h3 { margin-bottom: .3rem; }
+.menu-feature p { margin: 0; color: var(--muted); }
+.menu-note { font-size: .9rem; color: var(--muted); text-align: center; margin: 3rem auto 0; max-width: 40rem; }
+.no-results { text-align: center; color: var(--muted); padding: 2rem 0; }
+
+/* Reveal */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.no-js .reveal { opacity: 1; transform: none; }
+
+/* Responsive */
+@media (max-width: 1020px) {
+  .dishes { grid-template-columns: repeat(2, 1fr); }
+  .quotes { grid-template-columns: 1fr; max-width: 640px; margin-inline: auto; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .visit, .reserve { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .menu-toggle { display: block; }
+  .nav-links { position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 0; background: var(--bg); border-bottom: 1px solid var(--line); padding: .5rem 1.25rem 1.25rem; display: none; box-shadow: var(--shadow); }
+  .nav-links.open { display: flex; }
+  .nav-links li a:not(.btn) { display: block; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+  .nav-links .btn { margin-top: 1rem; width: 100%; }
+  .no-js .nav-links { display: flex; position: static; box-shadow: none; }
+  .hero .wrap { grid-template-columns: 1fr; }
+  .hero-art { max-width: 420px; }
+  .story { grid-template-columns: 1fr; }
+  .story-art { max-width: 460px; margin-inline: auto 2rem; }
+  .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 170px; }
+  .gallery figure:nth-child(4), .gallery figure:nth-child(5) { grid-column: span 1; }
+  .menu-list { grid-template-columns: 1fr; }
+  .cta { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .topbar .hide-sm { display: none; }
+  .dishes { grid-template-columns: 1fr; }
+  .dish { display: grid; grid-template-columns: 120px 1fr; align-items: center; }
+  .dish img { height: 100%; }
+  .dish div { padding: 1rem; }
+  .values { grid-template-columns: 1fr; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .hero-badge { left: 0; }
+  .stamp { width: 90px; height: 90px; }
+  .hero-meta { gap: 1.5rem; }
+  .menu-feature { grid-template-columns: 1fr; }
+  .menu-feature img { max-width: 200px; }
+  .map-pin .card { white-space: normal; width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.reveal,[data-reveal],.reveal-up,.fade-up{opacity:1!important;transform:none!important}img{max-width:100%}.formia-demo-note{position:relative;z-index:55;padding:9px 16px;background:#eee;color:#272727;font:12px/1.4 system-ui;text-align:center}.hero{animation:formia-enter .65s ease both}@keyframes formia-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}@media(max-width:820px){.nav-links{display:flex!important;position:static!important;visibility:visible!important;opacity:1!important;transform:none!important;flex-wrap:wrap;gap:9px}.menu-toggle{display:none!important}.site-header .nav{flex-wrap:wrap}}</style></head>
+<body><div class="formia-demo-note">Template demonstrativo · substitua preços, depoimentos, horários e dados de contato antes de publicar. Reservas desativadas.</div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="topbar">
+    <div class="wrap">
+      <span>Tue–Sun · Dinner from 5:30pm · Weekend brunch</span>
+      <span class="hide-sm"><a href="tel:+15550142020">(555) 014-2020</a> · 48 Orchard Lane, Riverside</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="Main">
+      <a class="logo" href="#main" aria-label="Ember & Olive home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 8c6 7 9 12 9 16.5a9 9 0 0 1-18 0C11 20 14 15 20 8z" fill="currentColor"/><path d="M20 18c2.5 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1.5-4 4-7z" fill="var(--bg)"/></svg>
+        <span data-zt="brandName">Ember &amp; Olive</span>
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#story">Our story</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#visit">Visit</a></li>
+        <li><a class="btn btn-primary" href="#reserve">Book a table</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">Wood-fired kitchen · Est. 2014</p>
+          <h1 id="hero-title" data-zt="heading">Slow food, <em>live fire</em> &amp; a table for everyone.</h1>
+          <p class="lead">Seasonal plates from farms within fifty miles, hand-rolled pasta made each morning, and a short list of natural wines we love to pour.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#reserve">Reserve a table</a>
+            <a class="btn btn-ghost" href="#menu">View the menu</a>
+          </div>
+          <div class="hero-meta">
+            <div><strong>4.9★</strong><span>1,200+ guest reviews</span></div>
+            <div><strong>50 mi</strong><span>Farm-to-table radius</span></div>
+            <div><strong>120</strong><span>Wines by the bottle</span></div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgNjAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIGJvd2wgb2YgaGFuZC1tYWRlIHBhc3RhIHdpdGggdG9tYXRvZXMgYW5kIGJhc2lsIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0icCIgY3g9IjUwJSIgY3k9IjQ1JSIgcj0iNTUlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZhZjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZmUzZDAiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzIiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2MyNDEwYyIgc3RvcC1vcGFjaXR5PSIuOTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5YTM0MTIiLz48L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8ZWxsaXBzZSBjeD0iMzEwIiBjeT0iMzIwIiByeD0iMjUwIiByeT0iMjUwIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTIiLz4KICA8Y2lyY2xlIGN4PSIzMDAiIGN5PSIzMDAiIHI9IjI1MCIgZmlsbD0idXJsKCNwKSIvPgogIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMjUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmQyYjgiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMTg1IiBmaWxsPSIjZjZlY2RjIiBzdHJva2U9IiNlN2Q3YmQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMTUwIiBmaWxsPSJ1cmwoI3MpIi8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjNjOTY5IiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPHBhdGggZD0iTTE5MCAyOTBjMzAtNDAgNzAgNDAgMTEwIDBzODAtNDAgMTEwIDEwIi8+CiAgICA8cGF0aCBkPSJNMjAwIDMzMGM0MC0zMCA2MCAzMCAxMDAgMTBzNzAtNTAgMTAwLTEwIi8+CiAgICA8cGF0aCBkPSJNMjEwIDI1MGMzMCAyMCA2MC00MCAxMDAtMTBzNjAgMzAgODAgMCIvPgogICAgPHBhdGggZD0iTTIzMCAzNzBjMzAtMjAgNTAgMjAgODAgMHM1MC0xMCA3MCAwIi8+CiAgICA8cGF0aCBkPSJNMjQwIDIxNWMyMCAxMCA1MC0yMCA3MC01czQwIDEwIDYwIDAiLz4KICA8L2c+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTBhZTQ4IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciPgogICAgPHBhdGggZD0iTTE5NSAyOTJjMzAtNDAgNzAgNDAgMTEwIDAiLz48cGF0aCBkPSJNMjE1IDI1MmMzMCAyMCA2MC00MCAxMDAtMTAiLz4KICA8L2c+CiAgPGc+CiAgICA8Y2lyY2xlIGN4PSIyNDUiIGN5PSIyNDAiIHI9IjIyIiBmaWxsPSIjZGMyNjI2Ii8+PHBhdGggZD0iTTIzOCAyMjJjNiA0IDEyIDQgMTYgMCIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iMzYwIiBjeT0iMzQ1IiByPSIyMCIgZmlsbD0iI2VmNDQ0NCIvPjxjaXJjbGUgY3g9IjM1NCIgY3k9IjMzOSIgcj0iNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjUiLz4KICAgIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjIzNSIgcj0iMTYiIGZpbGw9IiNkYzI2MjYiLz48Y2lyY2xlIGN4PSIzMjUiIGN5PSIyMzAiIHI9IjQiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii41Ii8+CiAgICA8Y2lyY2xlIGN4PSIyNDAiIGN5PSIzNDUiIHI9IjE1IiBmaWxsPSIjZWY0NDQ0Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMxNmEzNGEiPgogICAgPHBhdGggZD0iTTMwMCAyNzBjMzAtMzAgNzAtMjAgNzAtMjBzLTEwIDQwLTQwIDUwLTMwLTMwLTMwLTMweiIvPgogICAgPHBhdGggZD0iTTMwMCAyNzBjLTIwIDQwLTEwIDcwLTEwIDcwczM1LTE1IDQwLTQ1LTMwLTI1LTMwLTI1eiIgZmlsbD0iIzE1ODAzZCIvPgogICAgPHBhdGggZD0iTTMwMCAyNzBjLTM1LTE1LTcwIDUtNzAgNXMyNSAzMCA1NSAyNSAxNS0zMCAxNS0zMHoiIGZpbGw9IiMyMmEwNGIiLz4KICA8L2c+CiAgPHBhdGggZD0iTTMwMCAyNzAgMzYwIDI1NU0zMDAgMjcwbC04IDYwTTMwMCAyNzBsLTYwIDYiIHN0cm9rZT0iIzBmNWYyYyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuNiIvPgogIDxnIGZpbGw9IiNmZmY4ZTEiIG9wYWNpdHk9Ii45Ij4KICAgIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjMwMCIgcj0iNCIvPjxjaXJjbGUgY3g9IjMyMCIgY3k9IjMxMCIgcj0iMyIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjMzMCIgcj0iMyIvPjxjaXJjbGUgY3g9IjM0NSIgY3k9IjI4NSIgcj0iNCIvPjxjaXJjbGUgY3g9IjI1NSIgY3k9IjI4NSIgcj0iMyIvPjxjaXJjbGUgY3g9IjMxMCIgY3k9IjM2MCIgcj0iMyIvPgogIDwvZz4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgzNSAzMDAgMzAwKSI+CiAgICA8cmVjdCB4PSI1NTUiIHk9IjIwMCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjIwMCIgcng9IjgiIGZpbGw9IiNjYmQ1ZTEiLz4KICAgIDxyZWN0IHg9IjU1MiIgeT0iMTIwIiB3aWR0aD0iMjIiIGhlaWdodD0iOTAiIHJ4PSI2IiBmaWxsPSIjZTJlOGYwIi8+CiAgICA8cGF0aCBkPSJNNTU2IDEyMHYtMzBNNTYzIDEyMHYtMzBNNTcwIDEyMHYtMzAiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPgo=" alt="Hand-rolled tagliatelle with blistered tomatoes and basil" width="600" height="600">
+          <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="c" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs>
+            <text font-size="11.5" letter-spacing="3" fill="currentColor" font-family="DM Sans, sans-serif" font-weight="700"><textPath href="#c">MADE FROM SCRATCH · EVERY DAY · </textPath></text>
+            <path d="M60 40c7 8 10 13 10 18a10 10 0 0 1-20 0c0-5 3-10 10-18z" fill="currentColor"/>
+          </svg>
+          <div class="hero-badge">
+            <span class="dot" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 6v6l4 2"/></svg>
+            </span>
+            <span><b>Tonight's special</b>Ember-roasted squash tortelli</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="strip" aria-hidden="true">
+      <div>
+        <span>Hand-rolled pasta</span><span>Wood-fired bread</span><span>Natural wine</span><span>Seasonal plates</span><span>Weekend brunch</span><span>Private dining</span>
+        <span>Hand-rolled pasta</span><span>Wood-fired bread</span><span>Natural wine</span><span>Seasonal plates</span><span>Weekend brunch</span><span>Private dining</span>
+      </div>
+    </div>
+
+    <section class="section" id="story" aria-labelledby="story-title">
+      <div class="wrap story">
+        <div class="story-art reveal">
+          <div class="frame"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIHNvdXJkb3VnaCBsb2FmIG9uIGEgYm9hcmQiPgogIDxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjZmVmM2M3Ii8+CiAgPHJlY3QgeD0iNDAiIHk9IjI0MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI5MCIgcng9IjMwIiBmaWxsPSIjYTE2MjA3Ii8+CiAgPHJlY3QgeD0iNDAiIHk9IjI0MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjY2E4YTA0Ii8+CiAgPGNpcmNsZSBjeD0iMzMwIiBjeT0iMjg1IiByPSI4IiBmaWxsPSIjNzEzZjEyIi8+CiAgPGVsbGlwc2UgY3g9IjE5MCIgY3k9IjI0MCIgcng9IjEzMCIgcnk9IjIwIiBmaWxsPSIjNzEzZjEyIiBvcGFjaXR5PSIuMyIvPgogIDxwYXRoIGQ9Ik03MCAyMzBjMC04MCA2MC0xMzAgMTMwLTEzMHMxMjAgNTAgMTIwIDEzMHoiIGZpbGw9IiNiNDUzMDkiLz4KICA8cGF0aCBkPSJNODUgMjI1YzAtNzAgNTUtMTEyIDExNS0xMTJzMTA1IDQyIDEwNSAxMTJ6IiBmaWxsPSIjZDk3NzA2Ii8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmRlNjhhIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTMwIDE1MGMyMCAxNSA0MCAxNSA1NSAwIi8+PHBhdGggZD0iTTE3NSAxMzBjMjAgMTUgNDAgMTUgNTUgMCIvPjxwYXRoIGQ9Ik0yMjAgMTUwYzE1IDEyIDM1IDEyIDUwIDAiLz4KICA8L2c+CiAgPGcgZmlsbD0iI2ZmZmJlYiIgb3BhY2l0eT0iLjYiPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjE5MCIgcj0iMyIvPjxjaXJjbGUgY3g9IjE3MCIgY3k9IjE4NSIgcj0iMiIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjE5MCIgcj0iMyIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjIwMCIgcj0iMiIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE3MCIgcj0iMiIvPjwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOTAgMTUwKSByb3RhdGUoMjApIj48cGF0aCBkPSJNMCAwYzEwLTMwIDMwLTQwIDQwLTMwLTUgMjAtMjAgMzUtNDAgMzB6IiBmaWxsPSIjNjVhMzBkIi8+PHBhdGggZD0iTTAgMGMtMTAtMjUtNS00NSAxMC00NSA1IDIwIDAgMzUtMTAgNDV6IiBmaWxsPSIjNGQ3YzBmIi8+PC9nPgo8L3N2Zz4K" alt="Sourdough loaf fresh from the wood oven" loading="lazy" width="400" height="400"></div>
+          <div class="small"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiB0d28gZ2xhc3NlcyBvZiByZWQgd2luZSI+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiM0YzA1MTkiLz4KICA8Y2lyY2xlIGN4PSIzMjAiIGN5PSI4MCIgcj0iNDAiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9Ii4yIi8+CiAgPGNpcmNsZSBjeD0iMzIwIiBjeT0iODAiIHI9IjE4IiBmaWxsPSIjZmJiZjI0IiBvcGFjaXR5PSIuNDUiLz4KICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMTAgOTBoOTBjMCA3MC0xNSAxMTAtNDUgMTEwcy00NS00MC00NS0xMTB6IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTgiLz4KICAgIDxwYXRoIGQ9Ik0xMTMgMTQwaDg0Yy00IDQwLTE4IDYwLTQyIDYwcy0zOC0yMC00Mi02MHoiIGZpbGw9IiNiZTEyM2MiLz4KICAgIDxwYXRoIGQ9Ik0xMTMgMTQwaDg0IiBzdHJva2U9IiNmYjcxODUiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgPHJlY3QgeD0iMTUxIiB5PSIxOTgiIHdpZHRoPSI4IiBoZWlnaHQ9IjExMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjMiLz4KICAgIDxlbGxpcHNlIGN4PSIxNTUiIGN5PSIzMTIiIHJ4PSI0MCIgcnk9IjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zIi8+CiAgPC9nPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDIwKSI+CiAgICA8cGF0aCBkPSJNMTEwIDkwaDkwYzAgNzAtMTUgMTEwLTQ1IDExMHMtNDUtNDAtNDUtMTEweiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+CiAgICA8cGF0aCBkPSJNMTE0IDE1MGg4MmMtNSAzNS0xOCA1MC00MSA1MHMtMzYtMTUtNDEtNTB6IiBmaWxsPSIjOWYxMjM5Ii8+CiAgICA8cGF0aCBkPSJNMTE0IDE1MGg4MiIgc3Ryb2tlPSIjZmI3MTg1IiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxyZWN0IHg9IjE1MSIgeT0iMTk4IiB3aWR0aD0iOCIgaGVpZ2h0PSIxMTAiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zIi8+CiAgICA8ZWxsaXBzZSBjeD0iMTU1IiBjeT0iMzEyIiByeD0iNDAiIHJ5PSI4IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMyIvPgogIDwvZz4KICA8cGF0aCBkPSJNNDAgMzYwaDMyMCIgc3Ryb2tlPSIjZmRhNGFmIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii4zIi8+CiAgPGcgZmlsbD0iIzY1YTMwZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjAgMzMwKSI+PGNpcmNsZSByPSIxMCIgZmlsbD0iIzdlMjJjZSIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iLTQiIHI9IjEwIiBmaWxsPSIjNmIyMWE4Ii8+PGNpcmNsZSBjeD0iOCIgY3k9IjEwIiByPSIxMCIgZmlsbD0iIzdlMjJjZSIvPjwvZz4KPC9zdmc+Cg==" alt="Two glasses of red wine" loading="lazy" width="400" height="400"></div>
+        </div>
+        <div class="reveal">
+          <p class="eyebrow">Our story</p>
+          <h2 id="story-title">A little kitchen built around one big oven.</h2>
+          <p class="lead">We opened Ember &amp; Olive in an old bakery on Orchard Lane, keeping the brick oven that had been warming the street for sixty years.</p>
+          <p>Everything we cook passes through that fire — our sourdough, the vegetables from Hollow Creek Farm, the whole fish on Fridays. The menu changes with what arrives at the back door each morning, and our team of twelve still sits down together for family meal before service.</p>
+          <div class="values">
+            <div><b>Local first</b><span>Twelve partner farms and one very patient fisherman.</span></div>
+            <div><b>Zero shortcuts</b><span>Stocks, pasta and bread made in-house daily.</span></div>
+            <div><b>Warm welcome</b><span>Kids, dogs on the patio and walk-ins always welcome.</span></div>
+          </div>
+          <p class="signature">— Chef Marco &amp; Elena Ruiz</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="section" style="padding-top:0" aria-labelledby="dishes-title">
+      <div class="wrap">
+        <div class="section-head center">
+          <p class="eyebrow">From the fire</p>
+          <h2 id="dishes-title">Signature plates</h2>
+          <p class="lead center">A taste of what's cooking this season. The full menu lists every dish with dietary notes.</p>
+        </div>
+        <div class="dishes">
+          <article class="dish reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIHdvb2QtZmlyZWQgbWFyZ2hlcml0YSBwaXp6YSI+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiM3YzJkMTIiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3MCIgZmlsbD0iI2E4NTgxZiIgb3BhY2l0eT0iLjUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDUiIHI9IjE1MCIgZmlsbD0iIzNiMWEwYSIgb3BhY2l0eT0iLjI1Ii8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNTAiIGZpbGw9IiNlOWI5NmUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk4YTNlIiBzdHJva2Utd2lkdGg9IjE2Ii8+CiAgPGcgZmlsbD0iIzZiM2ExYSIgb3BhY2l0eT0iLjUiPjxjaXJjbGUgY3g9IjkwIiBjeT0iMTUwIiByPSI2Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTEwIiByPSI1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iMjcwIiByPSI3Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMzIwIiByPSI1Ii8+PC9nPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTI2IiBmaWxsPSIjZDk0MDFkIi8+CiAgPGcgZmlsbD0iI2ZmZjZlMCI+CiAgICA8cGF0aCBkPSJNMTUwIDE0MGMyMC0xNSA1MC01IDQ1IDE4cy00MCAyNS01NSAxMC01LTIwIDEwLTI4eiIvPgogICAgPHBhdGggZD0iTTI1MCAxNzBjMjUtMTAgNTAgMTAgNDAgMzBzLTQ1IDIwLTUwIDAgMC0yNSAxMC0zMHoiLz4KICAgIDxwYXRoIGQ9Ik0xNjAgMjQ1YzE4LTEyIDQ1IDAgNDIgMjBzLTM1IDI1LTQ4IDEwLTgtMjIgNi0zMHoiLz4KICAgIDxwYXRoIGQ9Ik0yNTUgMjYwYzE1LTggMzUgNSAzMCAyMHMtMzAgMTUtMzggMyAwLTE4IDgtMjN6Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMxNTgwM2QiPgogICAgPHBhdGggZD0iTTIwNSAyMDVjMTUtMjUgNDUtMjAgNDUtMjBzLTEwIDMwLTMwIDMyLTE1LTEyLTE1LTEyeiIvPgogICAgPHBhdGggZD0iTTEyNSAyMDBjMTAtMjAgMzUtMTggMzUtMThzLTggMjUtMjQgMjYtMTEtOC0xMS04eiIgZmlsbD0iIzE2YTM0YSIvPgogICAgPHBhdGggZD0iTTIzMCAxMjBjMTItMTggMzUtMTIgMzUtMTJzLTEwIDIyLTI2IDIyLTktMTAtOS0xMHoiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxwYXRoIGQ9Ik0yMTUgMzAwYzEwLTE4IDMyLTE0IDMyLTE0cy04IDIwLTIyIDIyLTEwLTgtMTAtOHoiLz4KICA8L2c+CiAgPHBhdGggZD0iTTIwMCA1MHYzMDBNNTAgMjAwaDMwME05NCA5NGwyMTIgMjEyTTMwNiA5NCA5NCAzMDYiIHN0cm9rZT0iI2I4NjUxZSIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuMzUiLz4KPC9zdmc+Cg==" alt="Margherita pizza" loading="lazy" width="400" height="400"><div><h3>Margherita <span>$18</span></h3><p>San Marzano, fior di latte, basil, 72-hour dough.</p></div></article>
+          <article class="dish reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIHNlYXNvbmFsIGdhcmRlbiBzYWxhZCI+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMzNjUzMTQiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMTUiIHI9IjE2MCIgZmlsbD0iIzFhMmUwNSIgb3BhY2l0eT0iLjM1Ii8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNjAiIGZpbGw9IiNmOGYzZTgiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjEzMCIgZmlsbD0iI2VlZjRkZCIvPgogIDxnPgogICAgPHBhdGggZD0iTTExMCAxNzBjMjAtNTAgOTAtNjAgMTEwLTIwLTMwIDEwLTcwIDQwLTExMCAyMHoiIGZpbGw9IiM2NWEzMGQiLz4KICAgIDxwYXRoIGQ9Ik0yMDAgMTEwYzUwLTEwIDEwMCAzMCA5MCA3MC00MC0xMC04MC0zMC05MC03MHoiIGZpbGw9IiM0ZDdjMGYiLz4KICAgIDxwYXRoIGQ9Ik0xMjAgMjUwYzAtNTAgNjAtODAgOTAtNTAtMjAgMzAtNTAgNTAtOTAgNTB6IiBmaWxsPSIjODRjYzE2Ii8+CiAgICA8cGF0aCBkPSJNMjMwIDI5MGMtMzAtNDAgMC0xMDAgNTAtOTAgMCA0MC0yMCA3MC01MCA5MHoiIGZpbGw9IiM2NWEzMGQiLz4KICAgIDxwYXRoIGQ9Ik0xNjAgMzAwYzMwLTIwIDcwLTEwIDgwIDIwLTMwIDEwLTYwIDEwLTgwLTIweiIgZmlsbD0iI2EzZTYzNSIvPgogICAgPHBhdGggZD0iTTI4MCAxNTBjMzAgMTAgNDAgNTAgMjAgNzAtMjAtMjAtMzAtNDAtMjAtNzB6IiBmaWxsPSIjODRjYzE2Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiNkYzI2MjYiPjxjaXJjbGUgY3g9IjE3NSIgY3k9IjIwMCIgcj0iMTgiLz48Y2lyY2xlIGN4PSIyNTAiIGN5PSIyMzAiIHI9IjE1Ii8+PGNpcmNsZSBjeD0iMjEwIiBjeT0iMTUwIiByPSIxMiIvPjwvZz4KICA8ZyBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNDUiPjxjaXJjbGUgY3g9IjE3MCIgY3k9IjE5NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjI0NiIgY3k9IjIyNSIgcj0iNCIvPjwvZz4KICA8ZyBmaWxsPSIjZmRlNjhhIiBzdHJva2U9IiNmNTllMGIiIHN0cm9rZS13aWR0aD0iMiI+PHJlY3QgeD0iMTQwIiB5PSIyMjAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjQiIHRyYW5zZm9ybT0icm90YXRlKDIwIDE1MSAyMzEpIi8+PHJlY3QgeD0iMjY1IiB5PSIxODUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcng9IjQiIHRyYW5zZm9ybT0icm90YXRlKC0xNSAyNzUgMTk1KSIvPjxyZWN0IHg9IjIwMCIgeT0iMjYwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHJ4PSI0Ii8+PC9nPgogIDxnIGZpbGw9IiM3YzJkMTIiPjxlbGxpcHNlIGN4PSIyMjUiIGN5PSIxOTUiIHJ4PSI5IiByeT0iNiIvPjxlbGxpcHNlIGN4PSIxNjAiIGN5PSIxNjUiIHJ4PSI4IiByeT0iNSIvPjxlbGxpcHNlIGN4PSIyNzUiIGN5PSIyNjUiIHJ4PSI4IiByeT0iNSIvPjwvZz4KICA8ZyBmaWxsPSIjZmVmOWMzIj48Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMjUiIHI9IjMiLz48Y2lyY2xlIGN4PSIyMzUiIGN5PSIxNzAiIHI9IjMiLz48Y2lyY2xlIGN4PSIxODUiIGN5PSIyNzAiIHI9IjMiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIyMDAiIHI9IjMiLz48L2c+Cjwvc3ZnPgo=" alt="Garden salad" loading="lazy" width="400" height="400"><div><h3>Garden plate <span>$14</span></h3><p>Leaves, heirloom tomato, pickled shallot, sheep's cheese.</p></div></article>
+          <article class="dish reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiByb2FzdGVkIHNxdWFzaCBzb3VwIj4KICA8cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iI2ZkZTY4YSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I0NTMwOSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41Ij48cGF0aCBkPSJNMTYwIDkwYy0xMC0yMCAxMC0zMCAwLTUwIi8+PHBhdGggZD0iTTIwMCA4MGMtMTAtMjAgMTAtMzAgMC01MCIvPjxwYXRoIGQ9Ik0yNDAgOTBjLTEwLTIwIDEwLTMwIDAtNTAiLz48L2c+CiAgPGVsbGlwc2UgY3g9IjIwMCIgY3k9IjMzMCIgcng9IjE1MCIgcnk9IjE4IiBmaWxsPSIjOTI0MDBlIiBvcGFjaXR5PSIuMiIvPgogIDxwYXRoIGQ9Ik02MCAxODBoMjgwYzAgOTAtNjAgMTUwLTE0MCAxNTBTNjAgMjcwIDYwIDE4MHoiIGZpbGw9IiMxZTNhNWYiLz4KICA8cGF0aCBkPSJNNjAgMTgwaDI4MGMwIDEwLTIgMjAtNCAyOEg2NGMtMi04LTQtMTgtNC0yOHoiIGZpbGw9IiMyYzUyODIiLz4KICA8ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTgwIiByeD0iMTQwIiByeT0iMzAiIGZpbGw9IiNlYTU4MGMiLz4KICA8ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTgwIiByeD0iMTIwIiByeT0iMjIiIGZpbGw9IiNmOTczMTYiLz4KICA8cGF0aCBkPSJNMTUwIDE3OGMzMCAxMCA3MCAxMCAxMDAtNCIgc3Ryb2tlPSIjZmZmN2VkIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxnIGZpbGw9IiMxNTgwM2QiPjxjaXJjbGUgY3g9IjIxMCIgY3k9IjE3MiIgcj0iNCIvPjxjaXJjbGUgY3g9IjIyMiIgY3k9IjE3NiIgcj0iMyIvPjxjaXJjbGUgY3g9IjE5OCIgY3k9IjE4MCIgcj0iMyIvPjwvZz4KICA8ZyBmaWxsPSIjZmVmM2M3Ij48Y2lyY2xlIGN4PSIxNzAiIGN5PSIxOTAiIHI9IjMiLz48Y2lyY2xlIGN4PSIyNTAiIGN5PSIxODYiIHI9IjMiLz48L2c+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjFmNWY5IiBzdHJva2Utd2lkdGg9IjMiIG9wYWNpdHk9Ii42Ij48cGF0aCBkPSJNOTAgMjMwYzEwIDIwIDMwIDQwIDUwIDUwIi8+PC9nPgo8L3N2Zz4K" alt="Squash soup" loading="lazy" width="400" height="400"><div><h3>Ember squash <span>$12</span></h3><p>Fire-roasted squash velouté, sage brown butter.</p></div></article>
+          <article class="dish reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIGZpZyBhbmQgaG9uZXkgdGFydCI+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmY2Q5YjYiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMTAiIHI9IjE1MCIgZmlsbD0iI2I0NTMwOSIgb3BhY2l0eT0iLjE4Ii8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNTAiIGZpbGw9IiNmZmYiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjFlNGQwIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjExMiIgZmlsbD0iI2Q5YTA1YiIvPgogIDxnIGZpbGw9IiNjOTg5NDIiPjxjaXJjbGUgY3g9IjIwMCIgY3k9Ijg4IiByPSIxMCIvPjxjaXJjbGUgY3g9IjI3OSIgY3k9IjEyMSIgcj0iMTAiLz48Y2lyY2xlIGN4PSIzMTIiIGN5PSIyMDAiIHI9IjEwIi8+PGNpcmNsZSBjeD0iMjc5IiBjeT0iMjc5IiByPSIxMCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjMxMiIgcj0iMTAiLz48Y2lyY2xlIGN4PSIxMjEiIGN5PSIyNzkiIHI9IjEwIi8+PGNpcmNsZSBjeD0iODgiIGN5PSIyMDAiIHI9IjEwIi8+PGNpcmNsZSBjeD0iMTIxIiBjeT0iMTIxIiByPSIxMCIvPjwvZz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9Ijk1IiBmaWxsPSIjZmJlN2M2Ii8+CiAgPGc+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDAgMjAwKSI+CiAgICAgIDxnIGlkPSJmIj48cGF0aCBkPSJNMC04MGMyMiAwIDM2IDE2IDM2IDM0IDAgMjAtMTYgMzAtMzYgMzBzLTM2LTEwLTM2LTMwYzAtMTggMTQtMzQgMzYtMzR6IiBmaWxsPSIjN2UxZDRiIi8+PHBhdGggZD0iTTAtNzJjMTQgMCAyNCAxMiAyNCAyNiAwIDE0LTEwIDIyLTI0IDIycy0yNC04LTI0LTIyYzAtMTQgMTAtMjYgMjQtMjZ6IiBmaWxsPSIjZTExZDQ4Ii8+PGcgZmlsbD0iI2ZkZTY4YSI+PGNpcmNsZSBjeD0iLTgiIGN5PSItNTAiIHI9IjIiLz48Y2lyY2xlIGN4PSI2IiBjeT0iLTQ0IiByPSIyIi8+PGNpcmNsZSBjeD0iLTIiIGN5PSItMzYiIHI9IjIiLz48Y2lyY2xlIGN4PSIxMCIgY3k9Ii01OCIgcj0iMiIvPjwvZz48L2c+CiAgICAgIDx1c2UgaHJlZj0iI2YiIHRyYW5zZm9ybT0icm90YXRlKDcyKSIvPjx1c2UgaHJlZj0iI2YiIHRyYW5zZm9ybT0icm90YXRlKDE0NCkiLz48dXNlIGhyZWY9IiNmIiB0cmFuc2Zvcm09InJvdGF0ZSgyMTYpIi8+PHVzZSBocmVmPSIjZiIgdHJhbnNmb3JtPSJyb3RhdGUoMjg4KSIvPgogICAgPC9nPgogICAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIyMCIgZmlsbD0iI2ZkZTY4YSIvPgogICAgPHBhdGggZD0iTTE0MCAxNTBjNDAgMjAgODAgMjAgMTIwIDAiIHN0cm9rZT0iI2Y1OWUwYiIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9nPgo8L3N2Zz4K" alt="Fig tart" loading="lazy" width="400" height="400"><div><h3>Fig &amp; honey tart <span>$11</span></h3><p>Brown butter pastry, whipped mascarpone, thyme.</p></div></article>
+        </div>
+        <p class="center" style="text-align:center;margin-top:2.5rem"><a class="btn btn-ghost" href="#menu">See the full menu →</a></p>
+      </div>
+    </section>
+
+    <section class="section dark" id="gallery" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Gallery</p>
+          <h2 id="gallery-title">Around the table</h2>
+          <p class="lead">Swap these illustrations for your own photography — every image slot keeps its shape.</p>
+        </div>
+        <div class="gallery">
+          <figure class="reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgNjAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIGJvd2wgb2YgaGFuZC1tYWRlIHBhc3RhIHdpdGggdG9tYXRvZXMgYW5kIGJhc2lsIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0icCIgY3g9IjUwJSIgY3k9IjQ1JSIgcj0iNTUlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZhZjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZmUzZDAiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzIiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2MyNDEwYyIgc3RvcC1vcGFjaXR5PSIuOTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5YTM0MTIiLz48L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8ZWxsaXBzZSBjeD0iMzEwIiBjeT0iMzIwIiByeD0iMjUwIiByeT0iMjUwIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTIiLz4KICA8Y2lyY2xlIGN4PSIzMDAiIGN5PSIzMDAiIHI9IjI1MCIgZmlsbD0idXJsKCNwKSIvPgogIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMjUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMmQyYjgiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMTg1IiBmaWxsPSIjZjZlY2RjIiBzdHJva2U9IiNlN2Q3YmQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMTUwIiBmaWxsPSJ1cmwoI3MpIi8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjNjOTY5IiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPHBhdGggZD0iTTE5MCAyOTBjMzAtNDAgNzAgNDAgMTEwIDBzODAtNDAgMTEwIDEwIi8+CiAgICA8cGF0aCBkPSJNMjAwIDMzMGM0MC0zMCA2MCAzMCAxMDAgMTBzNzAtNTAgMTAwLTEwIi8+CiAgICA8cGF0aCBkPSJNMjEwIDI1MGMzMCAyMCA2MC00MCAxMDAtMTBzNjAgMzAgODAgMCIvPgogICAgPHBhdGggZD0iTTIzMCAzNzBjMzAtMjAgNTAgMjAgODAgMHM1MC0xMCA3MCAwIi8+CiAgICA8cGF0aCBkPSJNMjQwIDIxNWMyMCAxMCA1MC0yMCA3MC01czQwIDEwIDYwIDAiLz4KICA8L2c+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTBhZTQ4IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciPgogICAgPHBhdGggZD0iTTE5NSAyOTJjMzAtNDAgNzAgNDAgMTEwIDAiLz48cGF0aCBkPSJNMjE1IDI1MmMzMCAyMCA2MC00MCAxMDAtMTAiLz4KICA8L2c+CiAgPGc+CiAgICA8Y2lyY2xlIGN4PSIyNDUiIGN5PSIyNDAiIHI9IjIyIiBmaWxsPSIjZGMyNjI2Ii8+PHBhdGggZD0iTTIzOCAyMjJjNiA0IDEyIDQgMTYgMCIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iMzYwIiBjeT0iMzQ1IiByPSIyMCIgZmlsbD0iI2VmNDQ0NCIvPjxjaXJjbGUgY3g9IjM1NCIgY3k9IjMzOSIgcj0iNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjUiLz4KICAgIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjIzNSIgcj0iMTYiIGZpbGw9IiNkYzI2MjYiLz48Y2lyY2xlIGN4PSIzMjUiIGN5PSIyMzAiIHI9IjQiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii41Ii8+CiAgICA8Y2lyY2xlIGN4PSIyNDAiIGN5PSIzNDUiIHI9IjE1IiBmaWxsPSIjZWY0NDQ0Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMxNmEzNGEiPgogICAgPHBhdGggZD0iTTMwMCAyNzBjMzAtMzAgNzAtMjAgNzAtMjBzLTEwIDQwLTQwIDUwLTMwLTMwLTMwLTMweiIvPgogICAgPHBhdGggZD0iTTMwMCAyNzBjLTIwIDQwLTEwIDcwLTEwIDcwczM1LTE1IDQwLTQ1LTMwLTI1LTMwLTI1eiIgZmlsbD0iIzE1ODAzZCIvPgogICAgPHBhdGggZD0iTTMwMCAyNzBjLTM1LTE1LTcwIDUtNzAgNXMyNSAzMCA1NSAyNSAxNS0zMCAxNS0zMHoiIGZpbGw9IiMyMmEwNGIiLz4KICA8L2c+CiAgPHBhdGggZD0iTTMwMCAyNzAgMzYwIDI1NU0zMDAgMjcwbC04IDYwTTMwMCAyNzBsLTYwIDYiIHN0cm9rZT0iIzBmNWYyYyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuNiIvPgogIDxnIGZpbGw9IiNmZmY4ZTEiIG9wYWNpdHk9Ii45Ij4KICAgIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjMwMCIgcj0iNCIvPjxjaXJjbGUgY3g9IjMyMCIgY3k9IjMxMCIgcj0iMyIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjMzMCIgcj0iMyIvPjxjaXJjbGUgY3g9IjM0NSIgY3k9IjI4NSIgcj0iNCIvPjxjaXJjbGUgY3g9IjI1NSIgY3k9IjI4NSIgcj0iMyIvPjxjaXJjbGUgY3g9IjMxMCIgY3k9IjM2MCIgcj0iMyIvPgogIDwvZz4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgzNSAzMDAgMzAwKSI+CiAgICA8cmVjdCB4PSI1NTUiIHk9IjIwMCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjIwMCIgcng9IjgiIGZpbGw9IiNjYmQ1ZTEiLz4KICAgIDxyZWN0IHg9IjU1MiIgeT0iMTIwIiB3aWR0aD0iMjIiIGhlaWdodD0iOTAiIHJ4PSI2IiBmaWxsPSIjZTJlOGYwIi8+CiAgICA8cGF0aCBkPSJNNTU2IDEyMHYtMzBNNTYzIDEyMHYtMzBNNTcwIDEyMHYtMzAiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPgo=" alt="Pasta with tomato and basil" loading="lazy" width="600" height="600"><figcaption>Tagliatelle al pomodoro</figcaption></figure>
+          <figure class="reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiB0d28gZ2xhc3NlcyBvZiByZWQgd2luZSI+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiM0YzA1MTkiLz4KICA8Y2lyY2xlIGN4PSIzMjAiIGN5PSI4MCIgcj0iNDAiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9Ii4yIi8+CiAgPGNpcmNsZSBjeD0iMzIwIiBjeT0iODAiIHI9IjE4IiBmaWxsPSIjZmJiZjI0IiBvcGFjaXR5PSIuNDUiLz4KICA8Zz4KICAgIDxwYXRoIGQ9Ik0xMTAgOTBoOTBjMCA3MC0xNSAxMTAtNDUgMTEwcy00NS00MC00NS0xMTB6IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTgiLz4KICAgIDxwYXRoIGQ9Ik0xMTMgMTQwaDg0Yy00IDQwLTE4IDYwLTQyIDYwcy0zOC0yMC00Mi02MHoiIGZpbGw9IiNiZTEyM2MiLz4KICAgIDxwYXRoIGQ9Ik0xMTMgMTQwaDg0IiBzdHJva2U9IiNmYjcxODUiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgPHJlY3QgeD0iMTUxIiB5PSIxOTgiIHdpZHRoPSI4IiBoZWlnaHQ9IjExMCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjMiLz4KICAgIDxlbGxpcHNlIGN4PSIxNTUiIGN5PSIzMTIiIHJ4PSI0MCIgcnk9IjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zIi8+CiAgPC9nPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDIwKSI+CiAgICA8cGF0aCBkPSJNMTEwIDkwaDkwYzAgNzAtMTUgMTEwLTQ1IDExMHMtNDUtNDAtNDUtMTEweiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+CiAgICA8cGF0aCBkPSJNMTE0IDE1MGg4MmMtNSAzNS0xOCA1MC00MSA1MHMtMzYtMTUtNDEtNTB6IiBmaWxsPSIjOWYxMjM5Ii8+CiAgICA8cGF0aCBkPSJNMTE0IDE1MGg4MiIgc3Ryb2tlPSIjZmI3MTg1IiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxyZWN0IHg9IjE1MSIgeT0iMTk4IiB3aWR0aD0iOCIgaGVpZ2h0PSIxMTAiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4zIi8+CiAgICA8ZWxsaXBzZSBjeD0iMTU1IiBjeT0iMzEyIiByeD0iNDAiIHJ5PSI4IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMyIvPgogIDwvZz4KICA8cGF0aCBkPSJNNDAgMzYwaDMyMCIgc3Ryb2tlPSIjZmRhNGFmIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii4zIi8+CiAgPGcgZmlsbD0iIzY1YTMwZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjAgMzMwKSI+PGNpcmNsZSByPSIxMCIgZmlsbD0iIzdlMjJjZSIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iLTQiIHI9IjEwIiBmaWxsPSIjNmIyMWE4Ii8+PGNpcmNsZSBjeD0iOCIgY3k9IjEwIiByPSIxMCIgZmlsbD0iIzdlMjJjZSIvPjwvZz4KPC9zdmc+Cg==" alt="Red wine" loading="lazy" width="400" height="400"><figcaption>Natural wine bar</figcaption></figure>
+          <figure class="reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIHNvdXJkb3VnaCBsb2FmIG9uIGEgYm9hcmQiPgogIDxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjZmVmM2M3Ii8+CiAgPHJlY3QgeD0iNDAiIHk9IjI0MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI5MCIgcng9IjMwIiBmaWxsPSIjYTE2MjA3Ii8+CiAgPHJlY3QgeD0iNDAiIHk9IjI0MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjY2E4YTA0Ii8+CiAgPGNpcmNsZSBjeD0iMzMwIiBjeT0iMjg1IiByPSI4IiBmaWxsPSIjNzEzZjEyIi8+CiAgPGVsbGlwc2UgY3g9IjE5MCIgY3k9IjI0MCIgcng9IjEzMCIgcnk9IjIwIiBmaWxsPSIjNzEzZjEyIiBvcGFjaXR5PSIuMyIvPgogIDxwYXRoIGQ9Ik03MCAyMzBjMC04MCA2MC0xMzAgMTMwLTEzMHMxMjAgNTAgMTIwIDEzMHoiIGZpbGw9IiNiNDUzMDkiLz4KICA8cGF0aCBkPSJNODUgMjI1YzAtNzAgNTUtMTEyIDExNS0xMTJzMTA1IDQyIDEwNSAxMTJ6IiBmaWxsPSIjZDk3NzA2Ii8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmRlNjhhIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTMwIDE1MGMyMCAxNSA0MCAxNSA1NSAwIi8+PHBhdGggZD0iTTE3NSAxMzBjMjAgMTUgNDAgMTUgNTUgMCIvPjxwYXRoIGQ9Ik0yMjAgMTUwYzE1IDEyIDM1IDEyIDUwIDAiLz4KICA8L2c+CiAgPGcgZmlsbD0iI2ZmZmJlYiIgb3BhY2l0eT0iLjYiPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjE5MCIgcj0iMyIvPjxjaXJjbGUgY3g9IjE3MCIgY3k9IjE4NSIgcj0iMiIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjE5MCIgcj0iMyIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjIwMCIgcj0iMiIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE3MCIgcj0iMiIvPjwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOTAgMTUwKSByb3RhdGUoMjApIj48cGF0aCBkPSJNMCAwYzEwLTMwIDMwLTQwIDQwLTMwLTUgMjAtMjAgMzUtNDAgMzB6IiBmaWxsPSIjNjVhMzBkIi8+PHBhdGggZD0iTTAgMGMtMTAtMjUtNS00NSAxMC00NSA1IDIwIDAgMzUtMTAgNDV6IiBmaWxsPSIjNGQ3YzBmIi8+PC9nPgo8L3N2Zz4K" alt="Sourdough" loading="lazy" width="400" height="400"><figcaption>Daily sourdough</figcaption></figure>
+          <figure class="reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhbiBvbGl2ZS1vaWwgY2FrZSB3aXRoIGNyZWFtIj4KICA8cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzE0NTMyZCIvPgogIDxlbGxpcHNlIGN4PSIyMDAiIGN5PSIzMDAiIHJ4PSIxNTAiIHJ5PSIzMCIgZmlsbD0iI2Y4ZmFmYyIvPgogIDxlbGxpcHNlIGN4PSIyMDAiIGN5PSIyOTYiIHJ4PSIxMjAiIHJ5PSIyMCIgZmlsbD0iI2UyZThmMCIvPgogIDxwYXRoIGQ9Ik0xMDAgMjkwVjIwMGwyMDAtNDB2MTMweiIgZmlsbD0iI2ZjZDM0ZCIvPgogIDxwYXRoIGQ9Ik0xMDAgMjAwbDIwMC00MCAwIDIwLTIwMCA0MHoiIGZpbGw9IiNmNTllMGIiLz4KICA8cGF0aCBkPSJNMTAwIDI5MFYyMDBsLTAgMCIgc3Ryb2tlPSIjYjQ1MzA5IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMTAwIDI0NWwyMDAtNDAiIHN0cm9rZT0iI2ZkZTY4YSIgc3Ryb2tlLXdpZHRoPSIxMCIvPgogIDxwYXRoIGQ9Ik0xMDAgMjAwbDEyMC04MCA4MCA0MHoiIGZpbGw9IiNmYmJmMjQiLz4KICA8cGF0aCBkPSJNMTAwIDIwMGwxMjAtODAgODAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q5NzcwNiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTE3MCAxNTBjMTAtMzAgNTAtMzAgNTUgMC0xMCAxNS00NSAxNS01NSAweiIgZmlsbD0iI2ZmZiIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjEzMCIgcj0iMTAiIGZpbGw9IiNiZTEyM2MiLz4KICA8cGF0aCBkPSJNMjAwIDEyMGMzLTEwIDEwLTE0IDE2LTE0IiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMyIgZmlsbD0ibm9uZSIvPgogIDxnIGZpbGw9IiNhM2U2MzUiPjxlbGxpcHNlIGN4PSIzMTAiIGN5PSIyNTAiIHJ4PSIxMiIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKC0yMCAzMTAgMjUwKSIvPjxlbGxpcHNlIGN4PSI5MCIgY3k9IjMwMCIgcng9IjEwIiByeT0iNiIvPjwvZz4KPC9zdmc+Cg==" alt="Olive-oil cake" loading="lazy" width="400" height="400"><figcaption>Olive-oil cake</figcaption></figure>
+          <figure class="reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIHdvb2QtZmlyZWQgbWFyZ2hlcml0YSBwaXp6YSI+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiM3YzJkMTIiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3MCIgZmlsbD0iI2E4NTgxZiIgb3BhY2l0eT0iLjUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDUiIHI9IjE1MCIgZmlsbD0iIzNiMWEwYSIgb3BhY2l0eT0iLjI1Ii8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNTAiIGZpbGw9IiNlOWI5NmUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzk4YTNlIiBzdHJva2Utd2lkdGg9IjE2Ii8+CiAgPGcgZmlsbD0iIzZiM2ExYSIgb3BhY2l0eT0iLjUiPjxjaXJjbGUgY3g9IjkwIiBjeT0iMTUwIiByPSI2Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTEwIiByPSI1Ii8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iMjcwIiByPSI3Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMzIwIiByPSI1Ii8+PC9nPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTI2IiBmaWxsPSIjZDk0MDFkIi8+CiAgPGcgZmlsbD0iI2ZmZjZlMCI+CiAgICA8cGF0aCBkPSJNMTUwIDE0MGMyMC0xNSA1MC01IDQ1IDE4cy00MCAyNS01NSAxMC01LTIwIDEwLTI4eiIvPgogICAgPHBhdGggZD0iTTI1MCAxNzBjMjUtMTAgNTAgMTAgNDAgMzBzLTQ1IDIwLTUwIDAgMC0yNSAxMC0zMHoiLz4KICAgIDxwYXRoIGQ9Ik0xNjAgMjQ1YzE4LTEyIDQ1IDAgNDIgMjBzLTM1IDI1LTQ4IDEwLTgtMjIgNi0zMHoiLz4KICAgIDxwYXRoIGQ9Ik0yNTUgMjYwYzE1LTggMzUgNSAzMCAyMHMtMzAgMTUtMzggMyAwLTE4IDgtMjN6Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMxNTgwM2QiPgogICAgPHBhdGggZD0iTTIwNSAyMDVjMTUtMjUgNDUtMjAgNDUtMjBzLTEwIDMwLTMwIDMyLTE1LTEyLTE1LTEyeiIvPgogICAgPHBhdGggZD0iTTEyNSAyMDBjMTAtMjAgMzUtMTggMzUtMThzLTggMjUtMjQgMjYtMTEtOC0xMS04eiIgZmlsbD0iIzE2YTM0YSIvPgogICAgPHBhdGggZD0iTTIzMCAxMjBjMTItMTggMzUtMTIgMzUtMTJzLTEwIDIyLTI2IDIyLTktMTAtOS0xMHoiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxwYXRoIGQ9Ik0yMTUgMzAwYzEwLTE4IDMyLTE0IDMyLTE0cy04IDIwLTIyIDIyLTEwLTgtMTAtOHoiLz4KICA8L2c+CiAgPHBhdGggZD0iTTIwMCA1MHYzMDBNNTAgMjAwaDMwME05NCA5NGwyMTIgMjEyTTMwNiA5NCA5NCAzMDYiIHN0cm9rZT0iI2I4NjUxZSIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuMzUiLz4KPC9zdmc+Cg==" alt="Pizza" loading="lazy" width="400" height="400"><figcaption>From the oven</figcaption></figure>
+          <figure class="reveal"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IklsbHVzdHJhdGlvbiBvZiBhIHNlYXNvbmFsIGdhcmRlbiBzYWxhZCI+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMzNjUzMTQiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMTUiIHI9IjE2MCIgZmlsbD0iIzFhMmUwNSIgb3BhY2l0eT0iLjM1Ii8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNjAiIGZpbGw9IiNmOGYzZTgiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjEzMCIgZmlsbD0iI2VlZjRkZCIvPgogIDxnPgogICAgPHBhdGggZD0iTTExMCAxNzBjMjAtNTAgOTAtNjAgMTEwLTIwLTMwIDEwLTcwIDQwLTExMCAyMHoiIGZpbGw9IiM2NWEzMGQiLz4KICAgIDxwYXRoIGQ9Ik0yMDAgMTEwYzUwLTEwIDEwMCAzMCA5MCA3MC00MC0xMC04MC0zMC05MC03MHoiIGZpbGw9IiM0ZDdjMGYiLz4KICAgIDxwYXRoIGQ9Ik0xMjAgMjUwYzAtNTAgNjAtODAgOTAtNTAtMjAgMzAtNTAgNTAtOTAgNTB6IiBmaWxsPSIjODRjYzE2Ii8+CiAgICA8cGF0aCBkPSJNMjMwIDI5MGMtMzAtNDAgMC0xMDAgNTAtOTAgMCA0MC0yMCA3MC01MCA5MHoiIGZpbGw9IiM2NWEzMGQiLz4KICAgIDxwYXRoIGQ9Ik0xNjAgMzAwYzMwLTIwIDcwLTEwIDgwIDIwLTMwIDEwLTYwIDEwLTgwLTIweiIgZmlsbD0iI2EzZTYzNSIvPgogICAgPHBhdGggZD0iTTI4MCAxNTBjMzAgMTAgNDAgNTAgMjAgNzAtMjAtMjAtMzAtNDAtMjAtNzB6IiBmaWxsPSIjODRjYzE2Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiNkYzI2MjYiPjxjaXJjbGUgY3g9IjE3NSIgY3k9IjIwMCIgcj0iMTgiLz48Y2lyY2xlIGN4PSIyNTAiIGN5PSIyMzAiIHI9IjE1Ii8+PGNpcmNsZSBjeD0iMjEwIiBjeT0iMTUwIiByPSIxMiIvPjwvZz4KICA8ZyBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNDUiPjxjaXJjbGUgY3g9IjE3MCIgY3k9IjE5NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjI0NiIgY3k9IjIyNSIgcj0iNCIvPjwvZz4KICA8ZyBmaWxsPSIjZmRlNjhhIiBzdHJva2U9IiNmNTllMGIiIHN0cm9rZS13aWR0aD0iMiI+PHJlY3QgeD0iMTQwIiB5PSIyMjAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjQiIHRyYW5zZm9ybT0icm90YXRlKDIwIDE1MSAyMzEpIi8+PHJlY3QgeD0iMjY1IiB5PSIxODUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcng9IjQiIHRyYW5zZm9ybT0icm90YXRlKC0xNSAyNzUgMTk1KSIvPjxyZWN0IHg9IjIwMCIgeT0iMjYwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHJ4PSI0Ii8+PC9nPgogIDxnIGZpbGw9IiM3YzJkMTIiPjxlbGxpcHNlIGN4PSIyMjUiIGN5PSIxOTUiIHJ4PSI5IiByeT0iNiIvPjxlbGxpcHNlIGN4PSIxNjAiIGN5PSIxNjUiIHJ4PSI4IiByeT0iNSIvPjxlbGxpcHNlIGN4PSIyNzUiIGN5PSIyNjUiIHJ4PSI4IiByeT0iNSIvPjwvZz4KICA8ZyBmaWxsPSIjZmVmOWMzIj48Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMjUiIHI9IjMiLz48Y2lyY2xlIGN4PSIyMzUiIGN5PSIxNzAiIHI9IjMiLz48Y2lyY2xlIGN4PSIxODUiIGN5PSIyNzAiIHI9IjMiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIyMDAiIHI9IjMiLz48L2c+Cjwvc3ZnPgo=" alt="Salad" loading="lazy" width="400" height="400"><figcaption>Hollow Creek greens</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="reviews-title">
+      <div class="wrap">
+        <div class="section-head center">
+          <p class="eyebrow">Kind words</p>
+          <h2 id="reviews-title">Guests keep coming back</h2>
+        </div>
+        <div class="quotes">
+          <figure class="quote reveal"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“The squash tortelli ruined every other pasta for me. Warm room, generous pours, zero pretension.”</blockquote><figcaption><b>Priya N.</b>Regular since 2019</figcaption></figure>
+          <figure class="quote reveal"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“We held our rehearsal dinner in the back room. The team made forty people feel like family.”</blockquote><figcaption><b>Daniel &amp; Sam</b>Private dining guests</figcaption></figure>
+          <figure class="quote reveal"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Best bread in the city, and they'll happily tell you which farm grew your carrots.”</blockquote><figcaption><b>Local Food Guide</b>Neighbourhood pick 2025</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" id="reserve" aria-labelledby="reserve-title">
+      <div class="wrap reserve">
+        <div>
+          <p class="eyebrow">Reservations</p>
+          <h2 id="reserve-title">Save your seat by the fire.</h2>
+          <p class="lead">Book up to 60 days ahead. For parties over eight or private dining, send us a note and we'll build a menu together.</p>
+          <h3 style="margin-top:2.5rem">Opening hours</h3>
+          <ul class="hours" id="hours">
+            <li data-day="1" class="closed"><span>Monday</span><span>Closed</span></li>
+            <li data-day="2"><span>Tuesday</span><span>5:30 – 10:00pm</span></li>
+            <li data-day="3"><span>Wednesday</span><span>5:30 – 10:00pm</span></li>
+            <li data-day="4"><span>Thursday</span><span>5:30 – 10:30pm</span></li>
+            <li data-day="5"><span>Friday</span><span>5:00 – 11:00pm</span></li>
+            <li data-day="6"><span>Saturday</span><span>10:00am – 11:00pm</span></li>
+            <li data-day="0"><span>Sunday</span><span>10:00am – 9:00pm</span></li>
+          </ul>
+        </div>
+        <!-- To receive bookings: set action to your Formspree endpoint (https://formspree.io/f/xxxx)
+             or add data-netlify="true" and name="reservation" when hosting on Netlify. -->
+        <form  class="form-card" id="reserve-form" action="#" method="post" data-formia-demo="true" onsubmit="return false">
+          <h3>Book a table</h3>
+          <div class="grid-3">
+            <div class="field"><label for="r-date">Date</label><input id="r-date" name="date" type="date" required></div>
+            <div class="field"><label for="r-time">Time</label>
+              <select id="r-time" name="time" required>
+                <option value="">Select</option>
+                <option>5:30 pm</option><option>6:00 pm</option><option>6:30 pm</option><option>7:00 pm</option><option>7:30 pm</option><option>8:00 pm</option><option>8:30 pm</option><option>9:00 pm</option>
+              </select></div>
+            <div class="field"><label for="r-size">Party size</label>
+              <select id="r-size" name="party" required>
+                <option value="2">2 guests</option><option value="1">1 guest</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option><option value="7">7 guests</option><option value="8">8 guests</option><option value="9+">9+ (private)</option>
+              </select></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="r-name">Full name</label><input id="r-name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="r-phone">Phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel" required></div>
+          </div>
+          <div class="field"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="r-notes">Occasion or dietary needs <span style="font-weight:400;color:var(--muted)">(optional)</span></label><textarea id="r-notes" name="notes" rows="3" placeholder="Birthday, allergies, high chair…"></textarea></div>
+          <button  class="btn btn-primary" type="submit" style="width:100%" disabled title="Formulário de exemplo">Request reservation</button>
+          <p class="form-note">We'll confirm by text within the hour. Tables are held for 15 minutes.</p>
+          <p class="form-msg" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="visit" aria-labelledby="visit-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Find us</p>
+          <h2 id="visit-title">Visit Orchard Lane</h2>
+        </div>
+        <div class="visit">
+          <div class="map" role="img" aria-label="Stylised map showing Ember & Olive at 48 Orchard Lane, near Riverside Park">
+            <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="800" height="420" fill="#efe4d2"/>
+              <path d="M0 330c120-30 220 20 360-10s260-80 440-40v140H0z" fill="#cfe0c3"/>
+              <path d="M-10 360c160-40 300 30 460-10s240-70 360-40" fill="none" stroke="#9cc3d9" stroke-width="26"/>
+              <g stroke="#fffaf2" stroke-width="18" fill="none"><path d="M0 110h800M0 240h800M160 0v420M420 0v420M640 0v420"/><path d="M0 20l800 300" stroke-width="12"/></g>
+              <g fill="#e2d3bc"><rect x="185" y="130" width="70" height="90" rx="6"/><rect x="275" y="130" width="120" height="40" rx="6"/><rect x="445" y="20" width="170" height="70" rx="6"/><rect x="445" y="130" width="80" height="90" rx="6"/><rect x="545" y="130" width="75" height="90" rx="6"/><rect x="20" y="130" width="120" height="90" rx="6"/><rect x="665" y="130" width="120" height="90" rx="6"/><rect x="185" y="20" width="210" height="70" rx="6"/></g>
+              <text x="60" y="400" font-family="DM Sans, sans-serif" font-size="14" fill="#4a6b3a" font-weight="600">Riverside Park</text>
+              <text x="660" y="104" font-family="DM Sans, sans-serif" font-size="12" fill="#8a7560">ORCHARD LN</text>
+            </svg>
+            <div class="map-pin"><div class="card"><b>Ember &amp; Olive</b>48 Orchard Lane</div><span class="pin"></span></div>
+          </div>
+          <div class="info-card">
+            <div><h3>Address</h3><p>48 Orchard Lane<br>Riverside, ST 00000</p></div>
+            <div><h3>Contact</h3><p><a href="tel:+15550142020">(555) 014-2020</a><br><a href="mailto:hello@example.com">hello@example.com</a></p></div>
+            <div><h3>Getting here</h3><p>Two minutes from Riverside station. Free street parking after 6pm; bike racks out front.</p></div>
+            <a class="btn btn-primary" href="#reserve">Book a table</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0" aria-labelledby="cta-title">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <h2 id="cta-title">Hosting something special?</h2>
+            <p style="margin:.6rem 0 0;opacity:.9">Our back room seats 40 for birthdays, rehearsal dinners and team feasts.</p>
+          </div>
+          <a class="btn" href="mailto:events@example.com">Plan private dining</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="logo" href="#main"><svg viewBox="0 0 40 40" aria-hidden="true" style="color:var(--gold)"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 8c6 7 9 12 9 16.5a9 9 0 0 1-18 0C11 20 14 15 20 8z" fill="currentColor"/></svg><span data-zt="brandName">Ember &amp; Olive</span></a>
+          <p style="margin-top:1rem;max-width:22rem">A neighbourhood wood-fired kitchen and wine bar on Orchard Lane.</p>
+          <div class="socials">
+            <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+            <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></svg></a>
+            <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.4 2.3 1.9 3.8 4 4v3.2c-1.5 0-2.8-.4-4-1.2V15a6 6 0 1 1-6-6v3.3a2.7 2.7 0 1 0 2.7 2.7V3H16z"/></svg></a>
+          </div>
+        </div>
+        <div><h2>Explore</h2><ul><li><a href="#menu">Menu</a></li><li><a href="#story">Our story</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#reserve">Reservations</a></li></ul></div>
+        <div><h2>Hours</h2><ul><li>Tue–Thu 5:30–10pm</li><li>Fri 5–11pm</li><li>Sat 10am–11pm</li><li>Sun 10am–9pm</li></ul></div>
+        <div>
+          <h2>Newsletter</h2>
+          <p>Seasonal menus &amp; winemaker dinners, once a month.</p>
+          <!-- Wire to your mailing list provider (e.g. Buttondown, Mailchimp embed action URL). -->
+          <form  class="news" action="#" method="post" data-formia-demo="true" onsubmit="return false"><label class="sr-only" for="nl-email">Email address</label><input id="nl-email" type="email" name="email" placeholder="you@email.com" required><button  class="btn btn-primary" type="submit" disabled title="Formulário de exemplo">Join</button></form>
+          <p class="form-msg" role="status" hidden></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> <span data-zt="brandName">Ember &amp; Olive</span>. All rights reserved.</span>
+        <span>Template by ZumaTools</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
