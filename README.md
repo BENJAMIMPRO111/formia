@@ -1,14 +1,14 @@
-# Formia V0.9 · Community
+# Formia V0.10 · Community
 
 Desktop website assistant for low-spec computers. The Windows application starts with Formia Lite (a deterministic offline assistant, not a generative language model). Local HTML generation, editing, embedded images, video frames, audit and export have no API fees.
 
 ## Quick start
 
-Download the Windows artifact from a successful GitHub Actions run. Start Formia. Lite works without additional software. For actual generative conversation, select **Ativar IA local**, confirm installation, and Formia attempts to install Ollama through WinGet and download Qwen 2.5 1.5B (~1 GB model plus Ollama). This requires internet, a compatible Windows installation, free disk space and WinGet. The setup does not bypass installer permissions. Optional providers: OpenAI, Claude, DeepSeek, OpenRouter free models and locally installed Ollama models. External providers require user credentials; there is no shared free API quota or Formia credit system. OpenRouter availability and limits depend on its service.
+Download the Windows artifact from a successful GitHub Actions run. Start Formia. Lite works without additional software. For actual generative conversation, select **Ativar IA local**, confirm installation, and Formia attempts to install Ollama through WinGet and download Qwen 2.5 1.5B (~1 GB model plus Ollama). This requires internet, a compatible Windows installation, free disk space and WinGet. The setup does not bypass installer permissions. Optional providers: OpenAI, Claude, DeepSeek, OpenRouter free models and locally installed Ollama models. External providers require user credentials; there is no shared free API quota or Formia credit system. OpenRouter availability and limits depend on its service. Check your real daily quota and available free models in Settings; a 429 can indicate a busy provider rather than exhausted daily quota. The app falls back to clearly labeled offline rules on free-provider throttling, never a paid cloud model. Groq is a separate optional API provider with its own credentials and plan limits.
 
 ## Core workflow
 
-- Chat or explicit creation: general conversation uses plain text; site creation uses compact structured design plans. Seven reusable design profiles compile HTML locally.
+- Chat or explicit creation: general conversation uses plain text; site creation uses compact structured design plans. Seven reusable design profiles compile HTML locally, with distinct illustrations and a gallery of full site previews.
 - Targeted edits: small changes send the document outline rather than embedded media or the whole site; validated CSS/text patches preserve the rest. Complex edits still require the visual/code editor or a redesign.
 - Templates create editable projects immediately. Projects use IndexedDB for embedded assets. Import local HTML, attach a supported photo and ask to insert it, or attach an MP4/WebM video and explicitly ask to add frame animation.
 - Motion Engine extracts up to 36 frames with crop/trim/FPS controls from browser-decodable videos. It compacts the sequence into a sprite and inserts a scroll-driven animation (loop fallback), with reduced-motion support. No external FFmpeg/Python/GPU setup for this path.
@@ -39,3 +39,10 @@ npx playwright install chromium
 npm test
 ```
 GitHub Actions typechecks and builds the frontend, executes offline Chromium smoke tests (conversation, site generation, patches, persistence, templates, layout audit, video frame extraction, viewport), checks Python syntax, builds the native executable and checks process startup. A successful build does not certify every external provider, model or physical PC. Do not claim full runtime compatibility without real hardware tests.
+
+## V0.10 additions
+
+- Local setup shows CPU/RAM and recommended model, installation stages, byte-based model download progress, approximate remaining time and cancellation. WinGet installation progress is indeterminate; actual download speed is network-dependent. Supported local models: Qwen 2.5 0.5B, 1.5B, 3B and 7B.
+- Chats can be renamed, pinned, archived, restored, deleted, locked against editing (not encrypted), and exported as HTML. A public snapshot requires explicit consent and a separate Netlify site with configured credentials. No automatic hosting service is bundled.
+- Design catalog incorporates 141 UX guidelines, 34 landing patterns and 74 font pairings adapted from UI/UX Pro Max under MIT; Pagehaus portfolio template is adapted under MIT. See licenses/ for notices. Original demos use replaceable CSS illustrations, not licensed photographic stock. Templates include sample copy, not verified claims about a real business.
+- Browser regression tests include chat controls, offline briefing, simulated provider throttling and hardware progress, and share export. Mocked integration tests do not certify actual third-party availability or a successful download on every PC.

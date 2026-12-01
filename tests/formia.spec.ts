@@ -9,3 +9,71 @@ test('template opens editable page and local vision checks five widths',async({p
 test('local video is decoded into frames and appended without replacing the existing site',async({page})=>{await start(page,'Crie um site para uma hamburgueria chamada Aurora.');await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();await page.getByLabel('Anexar vídeo',{exact:true}).setInputFiles({name:'fixture.webm',mimeType:'video/webm',buffer:Buffer.from(fixture,'base64')});await follow(page,'Adicione uma animação por frames do vídeo na rolagem');await expect(page.locator('.message.assistant').last()).toContainText('Transformei o vídeo anexado');await expect(preview(page).locator('.formia-sequence')).toHaveCount(1);await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();const bg=await preview(page).locator('.formia-sequence').evaluate(e=>getComputedStyle(e).backgroundImage);expect(bg).toContain('data:image/')});
 test('small viewport has no application-level horizontal overflow',async({page})=>{await page.setViewportSize({width:640,height:480});await page.goto('/');await expect(page.getByLabel('Mensagem',{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(640)});
 test('conversation mode cannot generate a site',async({page})=>{await page.goto('/');await page.getByRole('button',{name:'Assistente',exact:true}).click();await page.getByLabel('Mensagem',{exact:true}).fill('Crie um site para uma empresa');await page.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await expect(page.locator('.message.assistant')).toBeVisible();await expect(page.locator('iframe[title="Prévia isolada do site"]')).toHaveCount(0)});
+
+test('conversation management: rename, lock, archive, restore, and delete',async({page})=>{
+ await start(page,'oi');
+ await expect(page.locator('.chathead h3')).toHaveText('Nova conversa');
+ await page.locator('.chathead').getByRole('button',{name:'Opções de Nova conversa'}).click();
+ page.once('dialog',d=>d.accept('Meu projeto'));
+ await page.getByRole('button',{name:'Renomear',exact:true}).click();
+ await expect(page.locator('.chathead h3')).toHaveText('Meu projeto');
+ const menu=()=>page.locator('.chathead').getByRole('button',{name:'Opções de Meu projeto'}).click();
+ await menu();await page.getByRole('button',{name:'Bloquear edição',exact:true}).click();
+ await expect(page.getByPlaceholder('Converse sobre seu projeto...')).toBeDisabled();
+ await menu();await page.getByRole('button',{name:'Desbloquear edição',exact:true}).click();
+ await expect(page.getByPlaceholder('Converse sobre seu projeto...')).toBeEnabled();
+ await menu();await page.getByRole('button',{name:'Arquivar',exact:true}).click();
+ await expect(page.locator('.history-title').filter({hasText:'Meu projeto'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Arquivadas',exact:true}).click();
+ await page.locator('.history-title').filter({hasText:'Meu projeto'}).click();
+ await menu();await page.getByRole('button',{name:'Desarquivar',exact:true}).click();
+ await page.getByRole('button',{name:'Voltar',exact:true}).click();
+ await expect(page.locator('.history-title').filter({hasText:'Meu projeto'})).toBeVisible();
+ await menu();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Excluir',exact:true}).click();
+ await expect(page.locator('.history-title').filter({hasText:'Meu projeto'})).toHaveCount(0);
+});
+test('offline briefing leads to a real page after confirmation',async({page})=>{
+ await start(page,'Quero criar um site de hamburgueria');
+ // Explicit creation is allowed immediately; the planning form is exercised separately.
+ await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
+ await page.getByLabel('Mensagem',{exact:true}).fill('Estou pensando em um site de hamburgueria');
+ await page.getByRole('button',{name:'Enviar mensagem',exact:true}).click();
+ await expect(page.locator('.message.assistant').last()).toContainText('nome da marca');
+ await follow(page,'Brasa do Norte');
+ await expect(page.locator('.message.assistant').last()).toContainText('Quer que eu crie agora?');
+ await follow(page,'sim');
+ await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();
+ await expect(preview(page).locator('header strong')).toHaveText('Brasa do Norte');
+});
+test('cloud congestion is recoverable without a paid request',async({page})=>{
+ await page.addInitScript(()=>{localStorage.setItem('formia.provider.v8',JSON.stringify('openrouter'));localStorage.setItem('formia.model.v8',JSON.stringify('openrouter/free'));(window as any).__TAURI_INTERNALS__={invoke:async(cmd:string)=>{if(cmd==='ask_ai')throw 'OPENROUTER_BUSY: temporarily rate limited';throw Error('Unmocked command '+cmd)}}});
+ await start(page,'Crie um site para uma hamburgueria chamada Aurora.');
+ await expect(page.locator('.message.assistant').last()).toContainText('O modelo gratuito está congestionado.');
+ await expect(preview(page).getByRole('heading',{name:'Uma experiência para compartilhar.'})).toBeVisible();
+});
+test('hardware recommendation and real progress UI contract',async({page})=>{
+ await page.addInitScript(()=>{
+  const callbacks:Record<number,(value:unknown)=>void>={};let next=0;
+  (window as any).__TAURI_INTERNALS__={transformCallback:(cb:(v:unknown)=>void)=>{callbacks[++next]=cb;return next},invoke:async(cmd:string,args:any)=>{
+   if(cmd==='hardware_profile')return {ram:8*1024**3,available:4*1024**3,cpu:'Test CPU',threads:4,model:'qwen2.5:1.5b'};
+   if(cmd==='ollama_models')return [];
+   if(cmd==='plugin:event|listen')return 1;
+   if(cmd==='setup_local_ai'){for(const cb of Object.values(callbacks))cb({payload:{stage:'download',message:'pulling model',completed:50,total:100,elapsed:2}});await new Promise(r=>setTimeout(r,1200));return args.model}
+   return undefined;
+  }};
+ });
+ await page.goto('/');await page.getByRole('button',{name:'Ativar IA local',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('Test CPU');
+ await expect(page.getByRole('dialog')).toContainText('8,0 GB');
+ await page.getByRole('button',{name:'Instalar e usar modelo'}).click();
+ await expect(page.locator('.install-progress')).toContainText('50%');
+ await expect(page.locator('.install-progress')).toContainText('100%');
+ await expect(page.getByLabel('Modelo de inteligência artificial').first()).toHaveValue('ollama');
+});
+test('share exports a static conversation without publishing',async({page})=>{
+ await start(page,'oi');await page.locator('.chathead').getByRole('button',{name:'Opções de Nova conversa'}).click();
+ await page.getByRole('button',{name:'Compartilhar',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Compartilhar conversa'})).toBeVisible();
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Baixar conversa HTML'}).click();
+ expect((await download).suggestedFilename()).toMatch(/\.html$/);
+});
