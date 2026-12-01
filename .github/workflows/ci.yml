@@ -1,0 +1,36 @@
+name: Formia CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck and build frontend
+        run: npm run build
+      - name: Compile desktop application
+        run: npm run tauri -- build --no-bundle
+      - name: Upload experimental Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: formia-windows-experimental
+          path: src-tauri/target/release/formia.exe
+          if-no-files-found: error
