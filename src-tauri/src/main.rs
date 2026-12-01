@@ -2,17 +2,33 @@
 use serde_json::{json,Value};
 #[tauri::command]
 async fn ask_ai(provider:String, model:String, key:String, messages:Vec<Value>) -> Result<String,String>{
- if model.trim().is_empty() || messages.len()>24 || messages.iter().map(|v|v.to_string().len()).sum::<usize>()>1_000_000 {return Err("Configuração ou contexto inválido.".into());}
- let url=match provider.as_str(){"openai"=>"https://api.openai.com/v1/chat/completions","ollama"=>"http://127.0.0.1:11434/v1/chat/completions",_=>return Err("Provedor inválido.".into())};
- if provider=="openai" && key.trim().is_empty(){return Err("Informe a chave de API nas configurações.".into());}
- let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(180)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha ao iniciar conexão.")?;
- let mut request=client.post(url).json(&json!({"model":model,"messages":messages,"stream":false}));
- if provider=="openai"{request=request.bearer_auth(key);}
- let response=request.send().await.map_err(|_|"Não foi possível conectar ao provedor. Verifique a internet ou o Ollama.")?;
- let status=response.status();
- if !status.is_success(){return Err(format!("O provedor retornou HTTP {}. Verifique modelo, chave e créditos.",status.as_u16()));}
+ if model.trim().is_empty() || messages.len()>24 || messages.iter().map(|v|v.to_string().len()).sum::<usize>()>350000 {return Err("Contexto ou modelo inválido.".into());}
+ let url=match provider.as_str(){"openai"=>"https://api.openai.com/v1/chat/completions","ollama"=>"http://127.0.0.1:11434/v1/chat/completions","openrouter"=>"https://openrouter.ai/api/v1/chat/completions","anthropic"=>"https://api.anthropic.com/v1/messages","deepseek"=>"https://api.deepseek.com/chat/completions",_=>return Err("Provedor inválido.".into())};
+ if provider!="ollama" && key.trim().is_empty(){return Err("Adicione a chave do provedor em Configurações ou selecione Formia Lite (sem chave).".into());}
+ if provider=="openrouter" && model!="openrouter/free" && !model.ends_with(":free"){return Err("O modo OpenRouter gratuito aceita somente modelos :free ou openrouter/free.".into());}
+ let client=reqwest::Client::builder().connect_timeout(std::time::Duration::from_secs(8)).timeout(std::time::Duration::from_secs(240)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha ao iniciar conexão.")?;
+ let mut request=if provider=="anthropic"{
+ let system=messages.iter().filter(|m|m["role"]=="system").filter_map(|m|m["content"].as_str()).collect::<Vec<_>>().join("\n");
+ let history:Vec<Value>=messages.into_iter().filter(|m|m["role"]!="system").collect();
+ client.post(url).header("x-api-key",&key).header("anthropic-version","2023-06-01").json(&json!({"model":model,"system":system,"messages":history,"max_tokens":6144}))
+ }else{
+ let mut payload=json!({"model":model,"messages":messages,"stream":false,"max_tokens":6144});
+ if provider=="openrouter"{payload["provider"]=json!({"allow_fallbacks":false,"max_price":{"prompt":0,"completion":0}});}
+ client.post(url).json(&payload)
+ };
+ if provider!="ollama"&&provider!="anthropic"{request=request.bearer_auth(key);}
+ let response=request.send().await.map_err(|e|if e.is_timeout(){"O modelo demorou demais. Tente um modelo menor ou Formia Lite.".to_owned()}else if provider=="ollama"{"Ollama não está em execução. Use Formia Lite sem configuração ou inicie o Ollama.".to_owned()}else{"Não foi possível acessar a API selecionada. Confira sua conexão.".to_owned()})?;
+ let status=response.status().as_u16();
+ if !(200..300).contains(&status){return Err(match status{401|403=>"Chave inválida ou acesso não autorizado.".into(),402=>"Saldo ou plano insuficiente no provedor.".into(),429=>"Limite de utilização do provedor atingido. Use Lite sem cobrança ou tente mais tarde.".into(),404=>"Modelo não encontrado. Selecione outro modelo.".into(),_=>format!("Provedor retornou HTTP {}.",status)});}
  let body:Value=response.json().await.map_err(|_|"Resposta inválida do provedor.")?;
+ if provider=="anthropic"{return body["content"].as_array().map(|a|a.iter().filter_map(|v|v["text"].as_str()).collect::<Vec<_>>().join("\n")).filter(|s|!s.is_empty()).ok_or_else(||"Resposta sem texto.".into());}
  body["choices"][0]["message"]["content"].as_str().map(str::to_owned).ok_or_else(||"Resposta sem texto.".into())
+}
+#[tauri::command]
+async fn ollama_models()->Result<Vec<String>,String>{
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(3)).build().map_err(|_|"Falha ao iniciar conexão.")?;
+ let body:Value=client.get("http://127.0.0.1:11434/api/tags").send().await.map_err(|_|"Ollama não encontrado.")?.error_for_status().map_err(|_|"Ollama indisponível.")?.json().await.map_err(|_|"Resposta inválida.")?;
+ Ok(body["models"].as_array().map(|a|a.iter().filter_map(|m|m["name"].as_str().map(str::to_owned)).collect()).unwrap_or_default())
 }
 #[tauri::command]
 async fn search_references(query:String)->Result<Vec<Value>,String>{
@@ -148,4 +164,4 @@ async fn advanced_local(task:String,text:Option<String>,bytes:Option<Vec<u8>>)->
  if data.len()>80*1024*1024{return Err("Resultado acima de 80 MB.".into());}
  Ok(json!({"data":format!("data:{};base64,{}",mime,base64::engine::general_purpose::STANDARD.encode(data))}))
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local]).run(tauri::generate_context!()).expect("error running Formia");}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media,advanced_local,ollama_models]).run(tauri::generate_context!()).expect("error running Formia");}
