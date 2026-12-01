@@ -34,4 +34,16 @@ fn open_reference(url:String)->Result<(),String>{
  #[cfg(not(target_os="windows"))]
  {Err("Abertura externa ainda disponível apenas no Windows.".into())}
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference]).run(tauri::generate_context!()).expect("error running Formia");}
+#[tauri::command]
+async fn transcribe_audio(key:String,bytes:Vec<u8>,mime:Option<String>)->Result<String,String>{
+ if key.trim().is_empty()||bytes.is_empty()||bytes.len()>20*1024*1024{return Err("Chave ou áudio inválido.".into());}
+ let ext=match mime.as_deref().unwrap_or("audio/webm").split(';').next().unwrap_or(""){"audio/mpeg"=>"mp3","audio/wav"|"audio/x-wav"=>"wav","audio/mp4"|"audio/x-m4a"=>"m4a","audio/ogg"=>"ogg",_=>"webm"};
+ let part=reqwest::multipart::Part::bytes(bytes).file_name(format!("audio.{}",ext));
+ let form=reqwest::multipart::Form::new().text("model","whisper-1").text("language","pt").part("file",part);
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let response=client.post("https://api.openai.com/v1/audio/transcriptions").bearer_auth(key).multipart(form).send().await.map_err(|_|"Falha ao transcrever.")?;
+ if !response.status().is_success(){return Err(format!("Transcrição: HTTP {}",response.status().as_u16()));}
+ let body:Value=response.json().await.map_err(|_|"Resposta inválida.")?;
+ body["text"].as_str().map(str::to_owned).ok_or_else(||"Sem transcrição.".into())
+}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio]).run(tauri::generate_context!()).expect("error running Formia");}
