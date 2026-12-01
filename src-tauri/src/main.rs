@@ -118,4 +118,17 @@ async fn chrome_audit(html:String)->Result<Vec<String>,String>{
  {Err("Teste Chrome disponível no Windows.".into())}
  }).await.map_err(|_|"Falha na tarefa Chrome.")?
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit]).run(tauri::generate_context!()).expect("error running Formia");}
+#[tauri::command]
+async fn local_media(task:String,bytes:Vec<u8>)->Result<String,String>{
+ let path=match task.as_str(){"transcribe"=>"transcribe","background"=>"remove-background",_=>return Err("Tarefa inválida.".into())};
+ if bytes.is_empty()||bytes.len()>20*1024*1024{return Err("Arquivo inválido.".into());}
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(600)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let form=reqwest::multipart::Form::new().part("file",reqwest::multipart::Part::bytes(bytes).file_name("input"));
+ let response=client.post(format!("http://127.0.0.1:7869/{}",path)).multipart(form).send().await.map_err(|_|"Inicie o serviço local em local-tools/server.py.")?;
+ if !response.status().is_success(){return Err(format!("Serviço local: HTTP {}",response.status().as_u16()));}
+ if task=="transcribe"{let v:Value=response.json().await.map_err(|_|"Resposta inválida.")?;return v["text"].as_str().map(str::to_owned).ok_or_else(||"Transcrição ausente.".into());}
+ use base64::Engine;
+ let bytes=response.bytes().await.map_err(|_|"Imagem inválida.")?;
+ Ok(format!("data:image/png;base64,{}",base64::engine::general_purpose::STANDARD.encode(bytes)))
+}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status,chrome_audit,local_media]).run(tauri::generate_context!()).expect("error running Formia");}
