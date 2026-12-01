@@ -46,4 +46,37 @@ async fn transcribe_audio(key:String,bytes:Vec<u8>,mime:Option<String>)->Result<
  let body:Value=response.json().await.map_err(|_|"Resposta inválida.")?;
  body["text"].as_str().map(str::to_owned).ok_or_else(||"Sem transcrição.".into())
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio]).run(tauri::generate_context!()).expect("error running Formia");}
+#[tauri::command]
+async fn generate_image(key:String,prompt:String)->Result<String,String>{
+ if key.trim().is_empty()||prompt.trim().is_empty()||prompt.len()>12000{return Err("Chave ou descrição inválida.".into());}
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(240)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let response=client.post("https://api.openai.com/v1/images/generations").bearer_auth(key).json(&json!({"model":"gpt-image-1","prompt":prompt,"size":"1024x1024","quality":"low"})).send().await.map_err(|_|"Falha na geração.")?;
+ if !response.status().is_success(){return Err(format!("Imagem: HTTP {}",response.status().as_u16()));}
+ let body:Value=response.json().await.map_err(|_|"Resposta inválida.")?;
+ body["data"][0]["b64_json"].as_str().map(|s|format!("data:image/png;base64,{}",s)).ok_or_else(||"Imagem ausente.".into())
+}
+#[tauri::command]
+async fn neural_voice(key:String,text:String)->Result<Vec<u8>,String>{
+ if key.trim().is_empty()||text.is_empty()||text.len()>12000{return Err("Chave ou texto inválido.".into());}
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(90)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let response=client.post("https://api.openai.com/v1/audio/speech").bearer_auth(key).json(&json!({"model":"gpt-4o-mini-tts","voice":"coral","input":text,"response_format":"mp3"})).send().await.map_err(|_|"Falha na síntese.")?;
+ if !response.status().is_success(){return Err(format!("Voz: HTTP {}",response.status().as_u16()));}
+ Ok(response.bytes().await.map_err(|_|"Áudio inválido.")?.to_vec())
+}
+#[tauri::command]
+async fn publish_site(token:String,site_id:String,html:String)->Result<String,String>{
+ if token.trim().is_empty()||site_id.is_empty()||!site_id.chars().all(|c|c.is_ascii_alphanumeric()||c=='-')||html.len()>4000000{return Err("Configuração de publicação inválida.".into());}
+ use sha1::{Sha1,Digest};
+ let hash=format!("{:x}",Sha1::digest(html.as_bytes()));
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(60)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let base="https://api.netlify.com/api/v1";
+ let response=client.post(format!("{}/sites/{}/deploys",base,site_id)).bearer_auth(&token).json(&json!({"files":{"/index.html":hash}})).send().await.map_err(|_|"Falha ao criar deploy.")?;
+ if !response.status().is_success(){return Err(format!("Netlify: HTTP {}",response.status().as_u16()));}
+ let deploy:Value=response.json().await.map_err(|_|"Deploy inválido.")?;
+ let id=deploy["id"].as_str().filter(|s|s.chars().all(|c|c.is_ascii_alphanumeric()||c=='-')).ok_or("ID inválido.")?;
+ if deploy["required"].as_array().map(|a|a.iter().any(|v|v.as_str()==Some(hash.as_str()))).unwrap_or(false){
+ let response=client.put(format!("{}/deploys/{}/files/index.html",base,id)).bearer_auth(&token).header("Content-Type","application/octet-stream").body(html).send().await.map_err(|_|"Falha no upload.")?;
+ if !response.status().is_success(){return Err(format!("Upload: HTTP {}",response.status().as_u16()));}}
+ Ok(format!("Deploy enviado: {}. Verifique o estado no painel Netlify.",id))
+}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site]).run(tauri::generate_context!()).expect("error running Formia");}
