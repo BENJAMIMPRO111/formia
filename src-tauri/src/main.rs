@@ -79,4 +79,22 @@ async fn publish_site(token:String,site_id:String,html:String)->Result<String,St
  if !response.status().is_success(){return Err(format!("Upload: HTTP {}",response.status().as_u16()));}}
  Ok(format!("Deploy enviado: {}. Verifique o estado no painel Netlify.",id))
 }
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site]).run(tauri::generate_context!()).expect("error running Formia");}
+#[tauri::command]
+async fn video_start(token:String, prompt:String, image:Option<String>)->Result<Value,String>{
+ if token.trim().is_empty()||prompt.trim().is_empty()||prompt.len()>12000{return Err("Configure Replicate e informe a descrição.".into());}
+ let mut input=json!({"prompt":prompt});
+ if let Some(i)=image {if !i.starts_with("data:image/")||i.len()>6000000{return Err("Imagem inválida ou grande demais.".into());}input["image"]=json!(i);}
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(45)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let response=client.post("https://api.replicate.com/v1/predictions").bearer_auth(token).json(&json!({"version":"c441c271f0cfd578aa0cd14a8488329dd10b796313a9335573a4a63507a976a5","input":input})).send().await.map_err(|_|"Falha ao iniciar vídeo.")?;
+ if !response.status().is_success(){return Err(format!("Replicate: HTTP {}",response.status().as_u16()));}
+ response.json().await.map_err(|_|"Resposta inválida.".into())
+}
+#[tauri::command]
+async fn video_status(token:String,id:String)->Result<Value,String>{
+ if token.trim().is_empty()||id.is_empty()||id.len()>100||!id.chars().all(|c|c.is_ascii_alphanumeric()||c=='-'){return Err("Identificador inválido.".into());}
+ let client=reqwest::Client::builder().timeout(std::time::Duration::from_secs(30)).redirect(reqwest::redirect::Policy::none()).build().map_err(|_|"Falha de conexão.")?;
+ let response=client.get(format!("https://api.replicate.com/v1/predictions/{}",id)).bearer_auth(token).send().await.map_err(|_|"Falha ao consultar vídeo.")?;
+ if !response.status().is_success(){return Err(format!("Replicate: HTTP {}",response.status().as_u16()));}
+ response.json().await.map_err(|_|"Resposta inválida.".into())
+}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![ask_ai,search_references,open_reference,transcribe_audio,generate_image,neural_voice,publish_site,video_start,video_status]).run(tauri::generate_context!()).expect("error running Formia");}
