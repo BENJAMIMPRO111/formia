@@ -2,13 +2,15 @@
 
 Crie sites extraordinários.
 
-Open-source desktop website builder for professional design and automated web animations.
+Open-source desktop website builder focused on professional design and automated web animations.
 
-## V0.3 experimental
+## V0.4 experimental
 
-Conversation-first workspace, explicit website generation, OpenAI and Ollama text integration, local project metadata, HTML editing/export, sandboxed preview, responsive template library and Motion-powered UI transitions.
+Chat-driven creation and revision using OpenAI or Ollama, local HTML templates, sandboxed preview, visual layer/property editor, HTML export, Openverse reference search (opt-in), audio recording/upload with OpenAI Whisper API, system speech synthesis, external browser links with confirmation, and manual publishing via Netlify Drop.
 
-Configure your provider and model in Configurações. OpenAI requires your own API key and billing; keys are kept only in session memory. Ollama requires a locally running server and a downloaded model. Conversation text is sent to the selected provider. Attachments currently retain filenames only and are not sent to models. Image/video generation, visual inspection, full project import and cinematic motion are not implemented. Preview blocks scripts and external resources. Review exported code before publishing.
+Configure the provider in Settings. OpenAI requires an API key and separate billing. The key is held only in session memory. Ollama requires a running local server. Text and audio are sent to the selected service as applicable. Audio transcription currently requires OpenAI. Openverse queries are external and thumbnails may be unavailable. References are not automatically licensed for every commercial use; check attribution and terms. Preview blocks scripts and external resources. General file attachments retain names only. Review exported HTML before publishing.
+
+Not implemented: offline speech recognition, natural neural TTS, Chrome automation, automatic deployment, full Figma-style canvas, AI image/video generation, advanced 3D or cinematic motion, visual QA. Native runtime and compilation of this revision remain to be verified.
 
 ## Development
 
@@ -20,6 +22,4 @@ npm run tauri -- icon public/logo.svg
 npm run tauri dev
 ```
 
-Browser preview: npm run dev (native AI and window controls require Tauri). GitHub Actions compiles experimental Windows executables. This revision has not yet been runtime-tested.
-
-See [integration notes](docs/INTEGRATIONS.md) and LICENSE.
+GitHub Actions compiles experimental Windows executables. See LICENSE and docs/INTEGRATIONS.md (initial integration plan).
