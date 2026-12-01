@@ -1,8 +1,20 @@
 import type {Message,Reply} from './assistant';
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
-export function liteReply(messages:Message[],html?:string):Reply{
+export function liteReply(messages:Message[],html?:string,conversationOnly=false):Reply{
  const user=messages.filter(m=>m.role==='user').map(m=>m.content.trim()),last=user.at(-1)||'',all=user.join(' ');
- if(/^(oi|ol[aá]|eae|opa|bom dia|boa tarde|boa noite)[!.\s]*$/i.test(last))return {action:'chat',text:'Olá! Sou o Formia Lite, um assistente de criação offline. Qual tipo de site você quer desenvolver? Podemos definir a identidade visual, o público e as seções antes de começar.'};
+ if(/^(oi|ol[aá]|eae|opa|bom dia|boa tarde|boa noite)[!.\s]*$/i.test(last))return {action:'chat',text:'Olá! Podemos conversar, explorar ideias ou planejar um site. Como posso ajudar? Estou no modo Lite offline, com respostas limitadas.'};
+ if(conversationOnly||!/site|p[aá]gina|loja|portf[oó]lio|landing|card[aá]pio|marca|empresa|html|css|design|layout|anima|projeto/i.test(all)){
+ const topics:[RegExp,string][]=[
+ [/como voc[eê] funciona|quem [eé] voc[eê]|o que [eé] formia/i,'Sou o Formia. Neste modo offline, uso regras e componentes locais. Para conversa aberta e raciocínio generativo, selecione um modelo Ollama ou uma API.'],
+ [/o que [eé] html|para que serve html/i,'HTML estrutura o conteúdo de uma página: títulos, textos, imagens, links e formulários. CSS controla a aparência; JavaScript acrescenta interações.'],
+ [/o que [eé] css|para que serve css/i,'CSS define o estilo visual de uma página, incluindo cores, fontes, alinhamentos, responsividade e animações.'],
+ [/obrigad|valeu/i,'De nada!'],
+ [/anima/i,'Animações leves podem usar transform e opacity em CSS. Para movimento cinematográfico, uma sequência de frames extraída de um vídeo pode ser controlada pela rolagem.'],
+ [/ideia|brainstorm|sugest/i,'Podemos começar pelo problema que você quer resolver, pelo público e pelo resultado esperado. Qual desses pontos você já definiu?'],
+ [/design|layout|visual/i,'Um bom layout começa pela hierarquia: uma mensagem principal, tipografia legível, espaçamento consistente e contraste. Evite decoração sem função.']
+ ];
+ const known=topics.find(([pattern])=>pattern.test(last));return {action:'chat',text:known?known[1]:'Posso ajudar com planejamento e conceitos básicos no modo Lite. Para responder a essa pergunta de forma aberta, selecione uma IA generativa no menu de modelos. Ollama é local e não cobra por mensagem; OpenRouter oferece modelos gratuitos sujeitos a limites.'};
+ }
  if(/refer[eê]ncia|inspira[cç][aã]o/.test(last.toLowerCase())&&!/\b(crie|gere|fa[cç]a)\b/i.test(last))return {action:'references',text:'Posso consultar referências visuais abertas, se você permitir a busca externa.',query:last.slice(0,100)};
  const build=/\b(crie|criar|gere|gerar|fa[cç]a|construa|desenvolva|implemente|pode come[cç]ar|pode fazer)\b/i.test(last)&&!/\b(como|seria|podemos|discutir|pensando)\b/i.test(last);
  if(html&&/\b(altere|mude|melhore|troque|adicione)\b/i.test(last)){
