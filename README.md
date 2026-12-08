@@ -1,26 +1,22 @@
-# Formia · V1.1
+# Formia · V1.2
 
-Estúdio local de automação e assistente comercial, open source (MIT), Windows primeiro.
+Estúdio local de automação e assistente comercial, open source (MIT), Windows 64 bits.
 
-## Instalação inicial
+## Instalação (Windows)
 
-1. Instale [Python 3.12 (64 bits)](https://www.python.org/downloads/) com o launcher py. Python 3.11 também funciona. É o ambiente que executa o Formia.
-2. Baixe este repositório em Code → Download ZIP e extraia.
-3. Execute install.bat. Ele cria um ambiente isolado e instala as dependências e o navegador Chromium.
-4. Execute start.bat. A aba **Primeiros passos** explica cada componente, fornece comandos copiáveis e verifica Python, Chromium, Playwright, PyAutoGUI e Ollama.
+1. Abra [Releases](https://github.com/BENJAMIMPRO111/formia/releases).
+2. Baixe **FormiaSetup.exe** de uma versão publicada. Execute o instalador e abra Formia pelo menu Iniciar. Python, Chromium e bibliotecas estão incluídos; não é necessário instalar Python separadamente.
+3. Na tela Primeiros passos, clique **Instalar IA local** se desejar Ollama e o modelo de texto. Marque análise de imagens apenas se precisar. O Formia verifica a assinatura do instalador Ollama antes de executá-lo. A instalação requer internet e espaço em disco. O aplicativo funciona sem IA.
+4. Clique Começar. O editor visual permite gravar ações, ordenar etapas, gerar rascunhos por IA e executar após revisão.
 
-## O que há nesta versão
+O instalador é gerado e publicado pelo workflow Windows somente depois dos testes. Se ainda não existir uma release V1.2, consulte [Actions](https://github.com/BENJAMIMPRO111/formia/actions). O instalador Formia não é assinado digitalmente nesta versão; o Windows pode avisar sobre publicador desconhecido. Não desative proteções de segurança.
 
-- Editor visual de etapas com arrastar para ordenar, edição de parâmetros e validação.
-- Gravação em navegador isolado de cliques, preenchimentos e seleção (até 100 ações/10 minutos); revise os seletores e valores. Não grava senhas conhecidas. Não digite dados privados.
-- Criação de rascunhos de fluxo com instruções em português via Ollama; requer revisão e execução separadas.
-- Executor web e desktop com domínios autorizados, repetições, logs, captura e parada cooperativa. Ações desktop usam coordenadas e exigem confirmação.
-- Assistente comercial local, filtros, portfólio, disponibilidade, traduções e histórico.
-- Discord oficial: bot de servidor autorizado, leitura das últimas 10 mensagens após consentimento e envio individual confirmado. Não automatiza contas pessoais, DMs ou disparos em massa. Token mantido somente em memória.
-- Guia interno de instalação, diagnóstico e links oficiais; IA opcional (Ollama, qwen2.5:1.5b e moondream).
+## Desenvolvedores
 
-## Limites
+Python 3.12 ou 3.11, install.bat, start.bat. Testes: python -m unittest discover -s tests -v. Para testes Chromium: configure FORMIA_BROWSER_TEST=1. A compilação Windows usa PyInstaller e Inno Setup.
 
-Não há gravação global do desktop, automação de DMs, scraping de RoHire, integração WhatsApp, agendamento, execução autônoma de negociações ou instalador EXE. O editor organiza etapas lineares e repetições; não possui conexões gráficas entre nós. A IA pode sugerir seletores incorretos. Gravação não cobre todas as interações (iframes, múltiplas abas, arrastar objetos, etc.). Automatize somente tarefas autorizadas e revise os rascunhos. O navegador é isolado e não importa sessões pessoais. A interface e integração ainda requerem testes reais no Windows e com bot autorizado.
+## Funcionalidades e limites
 
-Dados: %LOCALAPPDATA%/Formia. Testes de lógica: python -m unittest discover -s tests -v.
+Editor visual linear, gravação web em sessão isolada, automação web/desktop, repetições, diagnósticos, IA local opcional, propostas e histórico comercial, bot oficial Discord em canais autorizados (envio individual confirmado). Não automatiza contas pessoais, DMs, disparos em massa ou scraping de RoHire; não tem integração WhatsApp, gravador desktop global, editor de nós conectados ou automação comercial sem revisão. A IA pode errar seletores e textos. Use apenas tarefas autorizadas.
+
+Dados locais em %LOCALAPPDATA%/Formia. A compilação Windows testa lógica, navegador real, abertura da UI e instalação/execução do EXE. Ainda é necessário testar manualmente a instalação Ollama, diferentes resoluções, gravação em sites permitidos e integração com bot real.

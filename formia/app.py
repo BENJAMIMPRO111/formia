@@ -9,18 +9,18 @@ from datetime import datetime
 from .core import DATA, DEMO, ACTIONS, Runner, Stopped, validate, needs_desktop, load_json, save_json
 from .commercial import DEFAULT_PROFILE, eligible, draft, template
 
-BG = "#151615"
-PANEL = "#20221f"
-TEXT = "#f0f0e9"
-MUTED = "#a7aba1"
-ACCENT = "#c9d8ab"
+BG = "#161817"
+PANEL = "#232624"
+TEXT = "#f4f3ef"
+MUTED = "#aeb5ae"
+ACCENT = "#cce2ad"
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Formia · Local automation studio")
-        self.geometry("1180x790")
-        self.minsize(900, 620)
+        self.geometry("1240x820")
+        self.minsize(1000, 680)
         self.configure(bg=BG)
         DATA.mkdir(parents=True, exist_ok=True)
         self.profile = {**DEFAULT_PROFILE, **load_json(DATA / "profile.json", {})}
@@ -45,6 +45,15 @@ class App(tk.Tk):
         self.style.map("Accent.TButton", background=[("active", "#e1eccb")])
         self.style.configure("TNotebook", background=BG, borderwidth=0)
         self.style.configure("TNotebook.Tab", background=PANEL, foreground=TEXT, padding=(18,10))
+        self.style.layout("Studio.TNotebook.Tab", [])
+        self.style.configure("Nav.TButton", background=PANEL, foreground=TEXT, anchor="w", padding=(14,12), font=("Segoe UI",11))
+        self.style.map("Nav.TButton", background=[("active","#353d32")])
+        self.style.configure("NavActive.TButton", background=ACCENT, foreground=BG, anchor="w", padding=(14,12), font=("Segoe UI",11,"bold"))
+        self.style.configure("TEntry", padding=7, insertcolor=TEXT)
+        self.style.configure("Treeview.Heading", background="#343a35", foreground=TEXT, padding=8)
+        self.style.configure("TCheckbutton", background=BG, foreground=TEXT)
+        self.style.configure("TCombobox", padding=6)
+        self.style.map("TCombobox", fieldbackground=[("readonly",PANEL)], foreground=[("readonly",TEXT)])
         self.style.map("TNotebook.Tab", background=[("selected", "#41473a")])
         self.style.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=TEXT, rowheight=30)
         self.style.map("Treeview", background=[("selected", "#424a39")])
@@ -53,8 +62,13 @@ class App(tk.Tk):
         top.pack(fill="x")
         ttk.Label(top, text="formia.", style="Title.TLabel").pack(side="left")
         ttk.Label(top, text="LOCAL AUTOMATION STUDIO    /    V1", style="Muted.TLabel").pack(side="right")
-        self.tabs = ttk.Notebook(self)
-        self.tabs.pack(fill="both", expand=True, padx=24, pady=(0,18))
+        self.shell = ttk.Frame(self)
+        self.shell.pack(fill="both", expand=True, padx=24, pady=(0,16))
+        self.sidebar = ttk.Frame(self.shell, padding=(0,4,16,0), width=205)
+        self.sidebar.pack(side="left", fill="y")
+        self.sidebar.pack_propagate(False)
+        self.tabs = ttk.Notebook(self.shell, style="Studio.TNotebook")
+        self.tabs.pack(side="left", fill="both", expand=True)
         self.flows = ttk.Frame(self.tabs, padding=16)
         self.sales = ttk.Frame(self.tabs, padding=16)
         self.settings = ttk.Frame(self.tabs, padding=16)
@@ -66,8 +80,24 @@ class App(tk.Tk):
         self.build_flows()
         self.build_sales()
         self.build_settings()
+        self.rebuild_nav()
         self.after(100, self.poll)
         self.protocol("WM_DELETE_WINDOW", self.close)
+
+    def rebuild_nav(self):
+        for w in self.sidebar.winfo_children():w.destroy()
+        ttk.Label(self.sidebar,text="ESPAÇO DE TRABALHO",style="Muted.TLabel").pack(anchor="w",pady=(6,14))
+        self.nav_buttons={}
+        for tab in self.tabs.tabs():
+            label=self.tabs.tab(tab,"text")
+            b=ttk.Button(self.sidebar,text=label,style="Nav.TButton",command=lambda t=tab:self.tabs.select(t))
+            b.pack(fill="x",pady=(0,5));self.nav_buttons[tab]=b
+        ttk.Label(self.sidebar,text="FORMIA  /  LOCAL",style="Muted.TLabel").pack(side="bottom",anchor="w",pady=8)
+        def active(_=None):
+            selected=self.tabs.select()
+            for tab,b in self.nav_buttons.items():b.configure(style="NavActive.TButton" if tab==selected else "Nav.TButton")
+        self.tabs.bind("<<NotebookTabChanged>>",active)
+        active()
 
     def txt(self, parent, height=5):
         return tk.Text(parent, height=height, bg=PANEL, fg=TEXT, insertbackground=TEXT,
@@ -274,7 +304,7 @@ class App(tk.Tk):
     def generate(self,use_ai):
         if self.drafting:
             return
-        self.save_settings(quiet=True)
+        if not self.save_settings(quiet=True):return
         profile=dict(self.profile)
         desc=self.get(self.description)
         conv=self.get(self.conversation)
@@ -394,8 +424,10 @@ class App(tk.Tk):
                 if not 0<=p[k]<=1e9:raise ValueError("Orçamento mínimo inválido.")
             save_json(DATA/"profile.json",p);self.profile=p
             if not quiet:self.status.set("Preferências salvas.")
+            return True
         except Exception as e:
             messagebox.showerror("Configurações",str(e))
+            return False
 
     def poll(self):
         try:

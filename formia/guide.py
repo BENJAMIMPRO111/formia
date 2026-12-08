@@ -1,94 +1,89 @@
-"""In-app installation guide, local environment check and copyable commands."""
+"""Guided setup with one-click optional local AI installation."""
 import sys
-import json
-import importlib.util
-import webbrowser
 import threading
-from urllib.request import urlopen
-from tkinter import ttk
-from .core import DATA, save_json
+import webbrowser
+import tkinter as tk
+from tkinter import ttk,messagebox
+from pathlib import Path
+from .core import DATA,save_json
+from .setup_ai import install_ai,installed_models
 
-COMMANDS=[
- ("Instalar dependências (Windows)","install.bat"),
- ("Instalar navegador de automação",r".venv\Scripts\python.exe -m playwright install chromium"),
- ("Baixar modelo de texto (cerca de 1 GB)","ollama pull qwen2.5:1.5b"),
- ("Baixar modelo visual (opcional)","ollama pull moondream"),
- ("Iniciar Ollama se não estiver rodando","ollama serve"),
-]
 def environment():
-    rows=[f"Python: {sys.version.split()[0]}"]
-    for module,label in [("playwright","Playwright"),("pyautogui","PyAutoGUI")]:
-        rows.append(label+": "+("instalado" if importlib.util.find_spec(module) else "ausente"))
+    rows=["Ambiente Python: "+sys.version.split()[0]+(" (incluído)" if getattr(sys,"frozen",False) else "")]
     try:
         from playwright.sync_api import sync_playwright
-        from pathlib import Path
         with sync_playwright() as pw:
-            rows.append("Chromium: "+("instalado" if Path(pw.chromium.executable_path).exists() else "ausente"))
-    except Exception:
-        rows.append("Chromium: não verificado")
-    try:
-        with urlopen("http://127.0.0.1:11434/api/tags",timeout=4) as r:
-            models=[m["name"] for m in json.load(r).get("models",[])]
-        rows.append("Ollama: conectado")
-        rows.append("Modelos: "+(", ".join(models) or "nenhum instalado"))
-    except Exception:
-        rows.append("Ollama: indisponível (opcional)")
+            rows.append("Navegador: "+("pronto" if Path(pw.chromium.executable_path).exists() else "ausente"))
+    except Exception as e:rows.append("Navegador: "+str(e)[:140])
+    models=installed_models()
+    rows.append("IA local: "+("Ollama conectado" if models is not None else "não instalada ou desligada"))
+    rows.append("Modelos: "+(", ".join(models) if models else "nenhum"))
     return "\n".join(rows)
 
 def build_guide(app,frame):
-    ttk.Label(frame,text="Comece por aqui",style="Title.TLabel").pack(anchor="w")
-    ttk.Label(frame,text="Tudo roda no seu computador. A IA é opcional.",style="Muted.TLabel").pack(anchor="w",pady=(0,10))
-    content=ttk.Panedwindow(frame,orient="horizontal");content.pack(fill="both",expand=True)
-    left=ttk.Frame(content,padding=(0,0,10,0));right=ttk.Frame(content)
-    content.add(left,weight=3);content.add(right,weight=2)
-    text=app.txt(left,20);text.pack(fill="both",expand=True)
-    text.insert("1.0", """01  PYTHON 3.12 — obrigatório
-Python é a linguagem e o ambiente que executa o Formia. Se você está lendo esta tela, já possui uma instalação funcional. Em outro PC, baixe Python 3.12 (64 bits), instale com o launcher py e a opção Add Python to PATH. Python 3.11 também é suportado.
+    ttk.Label(frame,text="Tudo pronto para começar?",style="Title.TLabel").pack(anchor="w")
+    ttk.Label(frame,text="Configure uma vez. Automatize tarefas sem precisar programar.",style="Muted.TLabel").pack(anchor="w",pady=(0,18))
+    pane=ttk.Panedwindow(frame,orient="horizontal");pane.pack(fill="both",expand=True)
+    left=ttk.Frame(pane,padding=(0,0,16,0));right=ttk.Frame(pane);pane.add(left,weight=3);pane.add(right,weight=2)
+    intro=app.txt(left,14);intro.pack(fill="both",expand=True)
+    intro.insert("1.0","""01   APLICATIVO E NAVEGADOR
 
-02  PLAYWRIGHT + CHROMIUM — automação web
-Playwright controla um navegador de teste separado do seu navegador pessoal. Chromium é o navegador usado por ele. install.bat instala ambos em um ambiente isolado (.venv), junto com PyAutoGUI, que controla mouse e teclado no desktop.
+Se você instalou pelo FormiaSetup.exe, Python, Playwright, Chromium e PyAutoGUI já estão incluídos. Python executa o programa, Chromium é o navegador de automação e PyAutoGUI controla o mouse e o teclado. Não precisa baixar esses componentes separadamente.
 
-03  OLLAMA — opcional, para inteligência artificial local
-Instale Ollama no Windows. Ele executa os modelos diretamente na sua máquina, sem API paga. Abra PowerShell e execute os comandos à direita, um de cada vez. O download usa internet; as inferências ficam locais. Não precisa instalar modelos para usar o editor visual, a gravação ou os modelos básicos de mensagem.
+02   INTELIGÊNCIA ARTIFICIAL LOCAL (OPCIONAL)
 
-04  MODELOS DE IA
-Qwen 2.5 1.5B interpreta instruções e cria propostas. É um modelo pequeno, mas pode cometer erros. Moondream interpreta imagens e é opcional; não instale se não precisar. A memória necessária depende do modelo e do computador. Confira os nomes em Configurações.
+Clique em Instalar IA local. O Formia baixa e verifica o instalador oficial do Ollama, instala o programa e baixa o modelo de texto Qwen 2.5 1.5B. Marque análise de imagens se quiser também instalar Moondream. O download pode ocupar vários GB e depende da internet. Depois os modelos funcionam localmente. Não há API paga.
 
-05  PRIMEIRA AUTOMAÇÃO
-Abra Editor visual, carregue a Demo na aba Automações ou crie etapas. Para gravar, autorize o domínio, informe a URL, clique Gravar e demonstre a tarefa. Pare a gravação, revise cada etapa e envie ao executor. Para criar com IA, descreva a tarefa e revise os seletores sugeridos.
+03   CRIE SUA PRIMEIRA AUTOMAÇÃO
 
-06  CENTRAL COMERCIAL
-Preencha seu perfil, informe orçamento e disponibilidade, cole o anúncio autorizado e escolha IA local ou Modelo básico. Revise as propostas antes de enviar. O Discord oficial usa um bot de servidor autorizado, não sua conta pessoal.
+Abra Editor visual. Carregue a demonstração ou grave ações em um site autorizado. Revise as etapas antes de executar. Também pode descrever a tarefa e pedir à IA um rascunho de fluxo.
 
-07  DADOS E SEGURANÇA
-Fluxos e propostas são armazenados localmente. Não grave senhas, tokens ou informações privadas. Utilize apenas sites e tarefas autorizados. Você pode interromper uma execução e revisar qualquer ação antes de iniciar.
+04   ORGANIZE SEUS CLIENTES
+
+Na Central comercial, configure seu perfil, orçamento mínimo, disponibilidade e idioma. Importe um anúncio autorizado, gere uma proposta e revise. Use a integração oficial do Discord apenas em servidores autorizados.
+
+05   PRIVACIDADE
+
+Os dados ficam neste computador. O Formia não precisa de conta e não pede tokens de contas pessoais. Não grave senhas ou informações privadas.
 """)
-    text.configure(state="disabled")
-    def link(label,url):
-        app.button(right,label,lambda:webbrowser.open(url))
-    row=ttk.Frame(right);row.pack(fill="x",pady=(0,6))
-    app.button(row,"Python",lambda:webbrowser.open("https://www.python.org/downloads/"))
-    app.button(row,"Ollama",lambda:webbrowser.open("https://ollama.com/download"))
-    ttk.Label(right,text="Comandos (copie para o terminal)").pack(anchor="w")
-    for label,command in COMMANDS:
-        ttk.Label(right,text=label,style="Muted.TLabel").pack(anchor="w",pady=(7,2))
-        row=ttk.Frame(right);row.pack(fill="x")
-        entry=ttk.Entry(row);entry.insert(0,command);entry.configure(state="readonly");entry.pack(side="left",fill="x",expand=True,padx=(0,5))
-        def copy(c=command):
-            app.clipboard_clear();app.clipboard_append(c);app.status.set("Comando copiado.")
-        app.button(row,"Copiar",copy)
-    ttk.Label(right,text="Diagnóstico do ambiente").pack(anchor="w",pady=(12,4))
-    result=app.txt(right,6);result.pack(fill="both",expand=True)
-    app.put(result,"Clique Verificar instalação.")
+    intro.configure(state="disabled")
+    ttk.Label(right,text="Instalação assistida",style="Title.TLabel").pack(anchor="w",pady=(0,8))
+    ttk.Label(right,text="Motor de automação incluído no instalador. IA opcional.",wraplength=360,style="Muted.TLabel").pack(anchor="w",pady=(0,12))
+    vision=tk.BooleanVar(value=False)
+    ttk.Checkbutton(right,text="Incluir análise de imagens (mais espaço)",variable=vision).pack(anchor="w")
+    row=ttk.Frame(right);row.pack(fill="x",pady=10)
+    def setup():
+        include=vision.get()
+        if not messagebox.askyesno("Instalar IA local","Baixar e instalar Ollama e o modelo de texto"+(" e de imagens" if include else "")+"? Pode usar vários GB de disco e internet."):return
+        button.state(["disabled"]);check_btn.state(["disabled"]);bar.start(10)
+        app.put(logs,"Iniciando instalação…\n");app.status.set("Instalando IA local…")
+        def task():
+            try:
+                result=install_ai(include,lambda s:app.studio_events.put(("setup_progress",s)))
+                app.studio_events.put(("setup_done",result))
+            except Exception as e:app.studio_events.put(("setup_error",str(e)))
+        threading.Thread(target=task,daemon=True).start()
+    button=app.button(row,"Instalar IA local",setup,True)
+    app.button(row,"Site oficial",lambda:webbrowser.open("https://ollama.com/download"))
+    bar=ttk.Progressbar(right,mode="indeterminate");bar.pack(fill="x",pady=(0,10))
+    ttk.Label(right,text="Diagnóstico e progresso").pack(anchor="w")
+    logs=app.txt(right,8);logs.pack(fill="both",expand=True,pady=(4,8))
+    app.put(logs,"Clique em Verificar instalação ou Instalar IA local.")
     def check():
-        btn.state(["disabled"])
-        threading.Thread(target=lambda:app.studio_events.put(("guide",environment())),daemon=True).start()
+        check_btn.state(["disabled"])
+        def task():
+            try:app.studio_events.put(("guide",environment()))
+            except Exception as e:app.studio_events.put(("guide",str(e)))
+        threading.Thread(target=task,daemon=True).start()
     def update(value):
-        app.put(result,value);btn.state(["!disabled"])
-    app.guide_update=update
-    row=ttk.Frame(right);row.pack(fill="x",pady=(6,0))
-    btn=app.button(row,"Verificar instalação",check)
+        app.put(logs,value);check_btn.state(["!disabled"])
+    def progress(value):
+        logs.insert("end",value+"\n");logs.see("end");app.status.set(value)
+    def finished(value):
+        bar.stop();button.state(["!disabled"]);check_btn.state(["!disabled"]);progress(value)
+    app.guide_update=update;app.guide_progress=progress;app.guide_finished=finished
+    row=ttk.Frame(right);row.pack(fill="x")
+    check_btn=app.button(row,"Verificar instalação",check)
     def done():
-        save_json(DATA/"onboarding.json",{"seen":True})
-        app.tabs.select(app.editor)
+        save_json(DATA/"onboarding.json",{"seen":True});app.tabs.select(app.editor)
     app.button(row,"Começar",done,True)

@@ -16,7 +16,7 @@ DEFAULTS={"url":"https://example.com","selector":"h1","value":"","key":"Enter","
 class Studio(App):
     def __init__(self):
         super().__init__()
-        self.title("Formia · Local automation studio · 1.1")
+        self.title("Formia · Local automation studio · 1.2")
         self.studio_events=queue.Queue()
         self.editor=ttk.Frame(self.tabs,padding=16)
         self.guide=ttk.Frame(self.tabs,padding=16)
@@ -24,6 +24,7 @@ class Studio(App):
         self.tabs.insert(0,self.guide,text="Primeiros passos")
         self.tabs.insert(1,self.editor,text="Editor visual")
         self.tabs.add(self.integration,text="Discord oficial")
+        self.rebuild_nav()
         self.edit_steps=[]
         self.recording=False
         self.planning=False
@@ -193,7 +194,7 @@ class Studio(App):
     def begin_plan(self):
         if self.busy():return
         if not messagebox.askyesno("Gerar fluxo","Substituir as etapas atuais por um rascunho da IA local?"):return
-        self.save_settings(quiet=True)
+        if not self.save_settings(quiet=True):return
         request=self.get(self.instructions);hosts=self.hosts_list();model=self.profile["model"]
         self.planning=True;self.plan_btn.state(["disabled"]);self.status.set("Criando rascunho local…")
         def task():
@@ -243,6 +244,9 @@ class Studio(App):
             while True:
                 kind,data=self.studio_events.get_nowait()
                 if kind=="guide":self.guide_update(data)
+                elif kind=="setup_progress":self.guide_progress(data)
+                elif kind=="setup_done":self.guide_finished(data)
+                elif kind=="setup_error":self.guide_finished("Falha: "+data)
                 elif kind=="record_step":self.edit_steps.append(data);self.refresh(len(self.edit_steps)-1)
                 elif kind.startswith("record_"):
                     self.recording=False;self.rec_btn.state(["!disabled"]);self.rec_stop_btn.state(["disabled"])

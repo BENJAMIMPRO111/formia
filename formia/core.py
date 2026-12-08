@@ -115,12 +115,13 @@ class Stopped(Exception):
     pass
 
 class Runner:
-    def __init__(self, flow, log, stop=None, approve_desktop=False, out=None):
+    def __init__(self, flow, log, stop=None, approve_desktop=False, out=None, headless=False):
         validate(flow)
         self.flow = flow
         self.log = log
         self.stop = stop or threading.Event()
         self.approve_desktop = approve_desktop
+        self.headless = headless
         self.out = Path(out or DATA / "runs" / time.strftime("%Y%m%d-%H%M%S"))
         self.page = None
         self.browser = None
@@ -141,7 +142,7 @@ class Runner:
         if self.page is None:
             from playwright.sync_api import sync_playwright
             self.pw = sync_playwright().start()
-            self.browser = self.pw.chromium.launch(headless=False)
+            self.browser = self.pw.chromium.launch(headless=self.headless)
             self.context = self.browser.new_context(accept_downloads=False)
             self.context.set_default_timeout(8000)
             def guard(route):

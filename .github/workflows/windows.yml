@@ -1,0 +1,78 @@
+name: Windows build and test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: formia-windows
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: '0'
+      FORMIA_BROWSER_TEST: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt pyinstaller
+          python -m playwright install chromium
+      - name: Run logic and browser tests
+        run: |
+          python -m compileall -q formia launcher.py
+          python -m unittest discover -s tests -v
+      - name: Test desktop startup
+        shell: pwsh
+        run: |
+          python launcher.py --smoke-test source-ui.txt
+          if ($LASTEXITCODE -ne 0 -or (Get-Content source-ui.txt -Raw) -ne 'OK') { throw 'Source UI failed' }
+      - name: Package standalone app
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --name Formia --collect-all playwright --collect-all pyautogui launcher.py
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler missing' }
+          & $iscc packaging\formia.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+      - name: Install and verify packaged application
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'FormiaSmoke'
+          $p = Start-Process -FilePath (Resolve-Path release\FormiaSetup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer failed: $($p.ExitCode)" }
+          foreach ($mode in @('--smoke-test','--browser-smoke')) {
+            $marker = Join-Path $env:RUNNER_TEMP ("formia" + $mode + ".txt")
+            $p = Start-Process -FilePath (Join-Path $dir 'Formia.exe') -ArgumentList $mode,"`"$marker`"" -Wait -PassThru
+            if (-not (Test-Path $marker)) { throw "No marker: $mode" }
+            $result = Get-Content $marker -Raw
+            if ($p.ExitCode -ne 0 -or $result -ne 'OK') { throw "$mode failed: $result" }
+          }
+      - name: Upload tested installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: FormiaSetup-Windows
+          path: release/FormiaSetup.exe
+          if-no-files-found: error
+      - name: Publish tested installer
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v1.2.0"
+          if (gh release view $tag 2>$null) {
+            gh release upload $tag release/FormiaSetup.exe --clobber
+          } else {
+            gh release create $tag release/FormiaSetup.exe --target $env:GITHUB_SHA --title "Formia 1.2.0" --notes "Windows installer with bundled Python and Chromium. Optional local AI setup. Automated smoke tests passed; not a guarantee of all features."
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Release failed' }
