@@ -1,0 +1,29 @@
+{
+  "name": "Demo navegador",
+  "hosts": [
+    "example.com"
+  ],
+  "steps": [
+    {
+      "action": "open",
+      "url": "https://example.com"
+    },
+    {
+      "action": "read",
+      "selector": "h1"
+    },
+    {
+      "action": "repeat",
+      "count": 2,
+      "steps": [
+        {
+          "action": "wait",
+          "seconds": 1
+        }
+      ]
+    },
+    {
+      "action": "screenshot"
+    }
+  ]
+}
