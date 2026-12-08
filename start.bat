@@ -5,5 +5,5 @@ if not exist ".venv\Scripts\python.exe" (
  pause
  exit /b 1
 )
-.venv\Scripts\python.exe -m formia.app
+.venv\Scripts\python.exe -m formia.studio
 if errorlevel 1 pause
