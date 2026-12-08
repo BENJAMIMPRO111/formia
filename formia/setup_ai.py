@@ -48,6 +48,11 @@ def verify_installer(path):
     if result.returncode:raise RuntimeError("Assinatura do instalador não reconhecida. Nada foi executado. Use o site oficial do Ollama.")
 
 def install_ai(include_vision,log):
+    return install_models([MODELS["text"]]+([MODELS["vision"]] if include_vision else []),log)
+
+def install_models(wanted,log):
+    allowed={"qwen2.5:1.5b","llama3.2:1b","gemma2:2b","moondream"}
+    if not wanted or any(model not in allowed for model in wanted):raise ValueError("Modelo não autorizado.")
     if os.name!="nt":raise RuntimeError("Instalação automática disponível apenas no Windows.")
     ollama=find_ollama()
     if not ollama:
@@ -68,7 +73,6 @@ def install_ai(include_vision,log):
             if installed_models() is not None:break
             time.sleep(1)
         else:raise RuntimeError("Ollama não iniciou. Abra o aplicativo Ollama e tente novamente.")
-    wanted=[MODELS["text"]]+([MODELS["vision"]] if include_vision else [])
     for model in wanted:
         models=installed_models() or []
         if model in models or model+":latest" in models:

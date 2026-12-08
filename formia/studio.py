@@ -11,21 +11,29 @@ from .planner import plan
 from .discord_api import DiscordBot
 from .guide import build_guide
 from .home import build_home
+from .models import build_models
+from .inbox import build_inbox
 
 DEFAULTS={"url":"https://example.com","selector":"h1","value":"","key":"Enter","seconds":1,"x":100,"y":100,"count":2,"steps":[{"action":"wait","seconds":1}]}
 
 class Studio(App):
     def __init__(self):
         super().__init__()
-        self.title("Formia · Local automation studio · 1.3")
+        self.title("Formia")
         self.studio_events=queue.Queue()
         self.editor=ttk.Frame(self.tabs,padding=16)
         self.guide=ttk.Frame(self.tabs,padding=16)
         self.integration=ttk.Frame(self.tabs,padding=16)
         self.home=ttk.Frame(self.tabs,padding=16)
+        self.models=ttk.Frame(self.tabs,padding=16)
+        self.inbox=ttk.Frame(self.tabs,padding=10)
+        self.tabs.tab(self.flows,text="Executor")
+        self.tabs.tab(self.sales,text="Propostas")
         self.tabs.insert(0,self.home,text="Início")
-        self.tabs.insert(1,self.guide,text="Primeiros passos")
-        self.tabs.insert(2,self.editor,text="Editor visual")
+        self.tabs.insert(1,self.models,text="IA local")
+        self.tabs.insert(2,self.editor,text="Automação")
+        self.tabs.insert(3,self.inbox,text="Central comercial")
+        self.tabs.add(self.guide,text="Primeiros passos")
         self.tabs.add(self.integration,text="Discord oficial")
         self.rebuild_nav()
         self.edit_steps=[]
@@ -37,10 +45,16 @@ class Studio(App):
         self.build_editor()
         self.build_discord()
         build_guide(self,self.guide)
+        build_models(self,self.models)
+        build_inbox(self,self.inbox)
         build_home(self,self.home)
+        links=ttk.Frame(self.settings);links.pack(fill="x",pady=(4,0))
+        self.button(links,"Guia inicial",lambda:self.tabs.select(self.guide))
+        self.button(links,"Integração Discord",lambda:self.tabs.select(self.integration))
+        self.button(links,"IA local",lambda:self.tabs.select(self.models))
         self.load_editor()
         if not load_json(DATA/"onboarding.json",{}).get("seen"):
-            self.tabs.select(self.guide)
+            self.tabs.select(self.home)
         else:
             self.tabs.select(self.home)
         self.after(100,self.poll_studio)
@@ -53,8 +67,8 @@ class Studio(App):
 
     def build_editor(self):
         f=self.editor
-        ttk.Label(f,text="Crie uma automação",style="Title.TLabel").pack(anchor="w")
-        ttk.Label(f,text="Arraste para ordenar, grave no navegador ou descreva a tarefa.",style="Muted.TLabel").pack(anchor="w",pady=(0,12))
+        ttk.Label(f,text="Automação",style="Title.TLabel").pack(anchor="w")
+        ttk.Label(f,text="1. Escolha um site   •   2. Grave ou descreva   •   3. Revise e execute",style="Muted.TLabel").pack(anchor="w",pady=(0,12))
         top=ttk.Frame(f);top.pack(fill="x")
         self.editor_name=tk.StringVar(value="Novo fluxo")
         self.editor_hosts=tk.StringVar(value="example.com")
@@ -89,7 +103,7 @@ class Studio(App):
         self.button(row,"↓",lambda:self.move(1))
         row=ttk.Frame(left);row.pack(fill="x",pady=8)
         self.button(row,"Carregar do executor",self.load_editor)
-        self.button(row,"Validar e abrir executor",self.to_executor,True)
+        self.button(row,"Revisar e executar →",self.to_executor,True)
         ttk.Label(right,text="Gravação no navegador").pack(anchor="w")
         ttk.Label(right,text="Abra uma janela isolada, faça a tarefa e pare. Revise valores e seletores.",wraplength=350,style="Muted.TLabel").pack(anchor="w",pady=5)
         row=ttk.Frame(right);row.pack(fill="x",pady=(0,12))
@@ -260,6 +274,8 @@ class Studio(App):
                 elif kind=="setup_progress":self.guide_progress(data)
                 elif kind=="setup_done":self.guide_finished(data)
                 elif kind=="setup_error":self.guide_finished("Falha: "+data)
+                elif kind.startswith("models_"):self.models_event(kind,data)
+                elif kind.startswith("inbox_"):self.inbox_event(kind,data)
                 elif kind=="record_step":self.edit_steps.append(data);self.refresh(len(self.edit_steps)-1)
                 elif kind.startswith("record_"):
                     self.recording=False;self.rec_btn.state(["!disabled"]);self.rec_stop_btn.state(["disabled"])

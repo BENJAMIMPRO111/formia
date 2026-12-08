@@ -1,37 +1,26 @@
-"""Generate original Formia installer assets. Run with Pillow."""
+"""Original installer brand artwork. No version text on user-facing assets."""
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
-import os
-root=Path(__file__).parent/"assets"
-root.mkdir(exist_ok=True)
+from PIL import Image,ImageDraw,ImageFont
+import os,sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from formia.visual import artwork
+root=Path(__file__).parent/"assets";root.mkdir(exist_ok=True)
 def font(size,bold=False):
     p=Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts"/("segoeuib.ttf" if bold else "segoeui.ttf")
     try:return ImageFont.truetype(str(p),size)
     except OSError:return ImageFont.load_default(size=size)
-def mark(draw,x,y,n):
-    draw.rounded_rectangle((x,y,x+n,y+n),radius=n//5,fill="#c8e5ae")
-    draw.rounded_rectangle((x+n*.31,y+n*.22,x+n*.46,y+n*.79),radius=n*.06,fill="#192419")
-    draw.rounded_rectangle((x+n*.31,y+n*.22,x+n*.72,y+n*.35),radius=n*.04,fill="#192419")
-    draw.rounded_rectangle((x+n*.31,y+n*.46,x+n*.64,y+n*.58),radius=n*.04,fill="#192419")
-    draw.ellipse((x+n*.61,y+n*.66,x+n*.75,y+n*.80),fill="#192419")
-icon=Image.new("RGBA",(256,256),(0,0,0,0));mark(ImageDraw.Draw(icon),4,4,248)
-icon.save(root/"formia.ico",sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
-large=Image.new("RGB",(328,628),"#202b22")
-d=ImageDraw.Draw(large)
-for y in range(628):
-    t=y/628
-    d.line((0,y,328,y),fill=(int(27+8*t),int(40+10*t),int(30+8*t)))
-for j in range(4):
-    off=j*25
-    d.rounded_rectangle((42+off,330+off//2,288+off,510+off//2),radius=24,outline="#405d40",width=2)
-for x,y in [(82,390),(164,436),(246,480)]:
-    d.rounded_rectangle((x-20,y-20,x+20,y+20),radius=8,fill="#c8e5ae")
-    d.ellipse((x-4,y-4,x+4,y+4),fill="#203322")
-d.line((82,390,164,436,246,480),fill="#c8e5ae",width=3)
-mark(d,28,35,64)
-d.text((28,122),"formia",font=font(48,True),fill="#f2f3ef")
-d.text((29,186),"LOCAL AUTOMATION",font=font(18,True),fill="#c8e5ae")
-d.text((29,211),"STUDIO",font=font(18,True),fill="#c8e5ae")
-d.text((29,570),"OPEN SOURCE  /  1.3",font=font(17,True),fill="#c8e5ae")
+icon=artwork("brand",256);icon.save(root/"formia.ico",sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
+large=Image.new("RGB",(328,628),"#202223");d=ImageDraw.Draw(large)
+logo=artwork("brand",68);large.paste(logo,(28,34),logo)
+d.text((28,119),"Formia",font=font(47,True),fill="#f5f4ef")
+d.text((30,186),"Seu tempo,",font=font(24),fill="#cce5b7")
+d.text((30,218),"de volta.",font=font(24),fill="#cce5b7")
+for i in range(5):
+    x=25+i*24;y=313+i*13
+    d.rounded_rectangle((x,y,x+164,y+112),radius=24,outline="#3c4b3e",width=2)
+points=[(48,392),(106,355),(166,392),(230,348),(283,392)]
+d.line(points,fill="#cce5b7",width=3,joint="curve")
+for x,y in points:d.ellipse((x-7,y-7,x+7,y+7),fill="#cce5b7")
+d.text((28,570),"AUTOMAÇÃO LOCAL",font=font(15,True),fill="#b4c9ab")
 large.save(root/"wizard.bmp")
-small=Image.new("RGB",(110,110),"#ffffff");mark(ImageDraw.Draw(small),10,10,90);small.save(root/"header.bmp")
+small=Image.new("RGB",(110,110),"#ffffff");logo=artwork("brand",90);small.paste(logo,(10,10),logo);small.save(root/"header.bmp")

@@ -1,7 +1,8 @@
 [Setup]
 AppId={{C1BC71C9-07BE-4DB9-9B29-48471A96A7BF}
 AppName=Formia
-AppVersion=1.3.0
+AppVerName=Formia
+AppVersion=1.4.0
 AppPublisher=Formia
 DefaultDirName={localappdata}\Programs\Formia
 DefaultGroupName=Formia

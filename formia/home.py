@@ -1,26 +1,29 @@
-"""Home screen — no cloud calls, only local workspace navigation."""
+"""A quiet assistant-style landing page."""
 import customtkinter as ctk
+from .visual import brand_image
 from .app import TEXT,MUTED,ACCENT
 
 def build_home(app,frame):
-    hero=ctk.CTkFrame(frame,fg_color="#263629",corner_radius=20,border_width=1,border_color="#405440")
-    hero.pack(fill="x",pady=(0,16))
-    ctk.CTkLabel(hero,text="SEU TEMPO, DE VOLTA.",text_color=ACCENT,font=("Segoe UI",11,"bold")).pack(anchor="w",padx=24,pady=(20,6))
-    ctk.CTkLabel(hero,text="Automatize o repetitivo.",font=("Segoe UI",31,"bold"),text_color=TEXT).pack(anchor="w",padx=24)
-    ctk.CTkLabel(hero,text="Crie fluxos, encontre oportunidades e organize seu trabalho em um só lugar.",text_color="#c0d0bd",font=("Segoe UI",13),wraplength=550,justify="left").pack(anchor="w",padx=24,pady=(7,14))
-    ctk.CTkButton(hero,text="Criar automação   →",fg_color=ACCENT,hover_color="#d9edc9",text_color="#192419",height=40,corner_radius=8,font=("Segoe UI",13,"bold"),command=lambda:app.tabs.select(app.editor)).pack(anchor="w",padx=24,pady=(0,20))
-    ctk.CTkLabel(frame,text="Seu espaço de trabalho",font=("Segoe UI",19,"bold"),text_color=TEXT).pack(anchor="w",pady=(0,9))
-    grid=ctk.CTkFrame(frame,fg_color="transparent")
-    grid.pack(fill="both",expand=True)
-    for col in range(2):grid.grid_columnconfigure(col,weight=1,uniform="home")
-    items=[("01  /  CONSTRUIR","Editor visual","Grave ações ou descreva uma tarefa.",app.editor),
-           ("02  /  EXECUTAR","Automações","Valide, execute e acompanhe resultados.",app.flows),
-           ("03  /  NEGOCIAR","Central comercial","Propostas, contatos e disponibilidade.",app.sales),
-           ("04  /  CONFIGURAR","IA local","Instale modelos ou verifique o ambiente.",app.guide)]
-    for i,(tag,title,desc,target) in enumerate(items):
-        card=ctk.CTkFrame(grid,fg_color="#222623",corner_radius=14,border_width=1,border_color="#343d35")
-        card.grid(row=i//2,column=i%2,sticky="nsew",padx=(0,7) if i%2==0 else (7,0),pady=(0,10))
-        ctk.CTkLabel(card,text=tag,text_color=ACCENT,font=("Segoe UI",10,"bold")).pack(anchor="w",padx=15,pady=(13,4))
-        ctk.CTkLabel(card,text=title,text_color=TEXT,font=("Segoe UI",17,"bold")).pack(anchor="w",padx=15)
-        ctk.CTkLabel(card,text=desc,text_color=MUTED,font=("Segoe UI",11),wraplength=240,justify="left").pack(anchor="w",padx=15,pady=(2,8))
-        ctk.CTkButton(card,text="Abrir  →",height=28,width=92,fg_color="#354136",hover_color="#475747",text_color=TEXT,command=lambda t=target:app.tabs.select(t)).pack(anchor="w",padx=15,pady=(0,12))
+    content=ctk.CTkFrame(frame,fg_color="transparent")
+    content.place(relx=.5,rely=.45,anchor="center",relwidth=.86)
+    app.home_logo=brand_image(58)
+    ctk.CTkLabel(content,image=app.home_logo,text="").pack(pady=(0,12))
+    ctk.CTkLabel(content,text="O que vamos automatizar?",text_color=TEXT,font=("Segoe UI",30,"bold")).pack(pady=(0,7))
+    ctk.CTkLabel(content,text="Descreva uma tarefa ou grave os passos. O Formia ajuda você a montar o fluxo.",text_color=MUTED,font=("Segoe UI",13),wraplength=500).pack(pady=(0,22))
+    composer=ctk.CTkFrame(content,fg_color="#252728",corner_radius=20,border_width=1,border_color="#3b3e3c")
+    composer.pack(fill="x",padx=5)
+    app.home_prompt=ctk.CTkTextbox(composer,height=100,fg_color="transparent",text_color=TEXT,font=("Segoe UI",14),border_width=0,wrap="word")
+    app.home_prompt.pack(fill="x",padx=14,pady=12)
+    app.home_prompt.insert("1.0","")
+    bar=ctk.CTkFrame(composer,fg_color="transparent");bar.pack(fill="x",padx=12,pady=(0,12))
+    def create():
+        request=app.home_prompt.get("1.0","end-1c").strip()
+        app.tabs.select(app.editor)
+        if request:app.put(app.instructions,request)
+        app.status.set("Informe o domínio autorizado e gere o fluxo.")
+    ctk.CTkButton(bar,text="Criar fluxo  →",fg_color=ACCENT,hover_color="#e0edcf",text_color="#202820",height=36,command=create,font=("Segoe UI",13,"bold")).pack(side="right")
+    ctk.CTkLabel(bar,text="IA local  •  revise antes de executar",text_color=MUTED,font=("Segoe UI",11)).pack(side="left")
+    row=ctk.CTkFrame(content,fg_color="transparent");row.pack(pady=15)
+    for title,target in [("Gravar tarefa",app.editor),("Escolher IA",app.models),("Conversas",app.inbox)]:
+        ctk.CTkButton(row,text=title,width=116,height=33,fg_color="#252728",hover_color="#353a36",text_color=TEXT,border_width=1,border_color="#3b3e3c",command=lambda t=target:app.tabs.select(t)).pack(side="left",padx=4)
+    ctk.CTkButton(content,text="Como começar",fg_color="transparent",hover_color="#252728",text_color=MUTED,command=lambda:app.tabs.select(app.guide)).pack()

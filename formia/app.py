@@ -4,23 +4,24 @@ import queue
 import threading
 import tkinter as tk
 import customtkinter as ctk
+from .visual import brand_image
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 from datetime import datetime
 from .core import DATA, DEMO, ACTIONS, Runner, Stopped, validate, needs_desktop, load_json, save_json
 from .commercial import DEFAULT_PROFILE, eligible, draft, template
 
-BG = "#171917"
-PANEL = "#222623"
-TEXT = "#f2f3ef"
-MUTED = "#9da89e"
-ACCENT = "#c8e5ae"
+BG = "#191a1b"
+PANEL = "#242627"
+TEXT = "#f5f4ef"
+MUTED = "#a1a5a3"
+ACCENT = "#cce5b7"
 
 class App(tk.Tk):
     def __init__(self):
         ctk.set_appearance_mode("dark")
         super().__init__()
-        self.title("Formia · Local automation studio")
+        self.title("Formia")
         sw,sh=self.winfo_screenwidth(),self.winfo_screenheight()
         self.geometry(f"{min(1280,sw-50)}x{min(820,sh-90)}")
         self.minsize(min(1000,sw-50),min(640,sh-90))
@@ -66,15 +67,15 @@ class App(tk.Tk):
         self.style.configure("TCombobox", fieldbackground=PANEL, foreground=TEXT)
         self.shell = ttk.Frame(self)
         self.shell.pack(fill="both", expand=True, padx=16, pady=16)
-        self.sidebar = ctk.CTkFrame(self.shell, width=204, corner_radius=16, fg_color="#202420", border_width=1, border_color="#313931")
+        self.sidebar = ctk.CTkFrame(self.shell, width=204, corner_radius=16, fg_color="#202122", border_width=0, border_color="#313333")
         self.sidebar.pack(side="left", fill="y", padx=(0,14))
         self.sidebar.pack_propagate(False)
         self.workspace = ttk.Frame(self.shell)
         self.workspace.pack(side="left",fill="both",expand=True)
         top=ctk.CTkFrame(self.workspace,fg_color="transparent",height=42)
         top.pack(fill="x",padx=9,pady=(0,4))
-        ctk.CTkLabel(top,text="FORMIA / WORKSPACE",font=("Segoe UI",11,"bold"),text_color=MUTED).pack(side="left")
-        ctk.CTkLabel(top,text="●  LOCAL  •  V1.3",font=("Segoe UI",11,"bold"),text_color=ACCENT).pack(side="right")
+        ctk.CTkLabel(top,text="Seu espaço de trabalho",font=("Segoe UI",11,"bold"),text_color=MUTED).pack(side="left")
+        ctk.CTkLabel(top,text="●  Local",font=("Segoe UI",11,"bold"),text_color=ACCENT).pack(side="right")
         self.tabs = ttk.Notebook(self.workspace, style="Studio.TNotebook")
         self.tabs.pack(fill="both", expand=True)
         self.flows = ttk.Frame(self.tabs, padding=16)
@@ -96,13 +97,15 @@ class App(tk.Tk):
         for w in self.sidebar.winfo_children():w.destroy()
         brand=ctk.CTkFrame(self.sidebar,fg_color="transparent")
         brand.pack(fill="x",padx=15,pady=(21,24))
-        ctk.CTkLabel(brand,text="f.",fg_color=ACCENT,text_color="#172217",corner_radius=10,width=38,height=38,font=("Segoe UI",24,"bold")).pack(side="left")
-        ctk.CTkLabel(brand,text="formia",text_color=TEXT,font=("Segoe UI",25,"bold")).pack(side="left",padx=10)
+        self.brand_icon=brand_image(38)
+        ctk.CTkLabel(brand,text="",image=self.brand_icon,width=38,height=38).pack(side="left")
+        ctk.CTkLabel(brand,text="Formia",text_color=TEXT,font=("Segoe UI",25,"bold")).pack(side="left",padx=10)
         ctk.CTkLabel(self.sidebar,text="WORKSPACE",font=("Segoe UI",10,"bold"),text_color=MUTED).pack(anchor="w",padx=16,pady=(0,10))
         self.nav_buttons={}
-        symbols={"Início":"⌂","Primeiros passos":"◎","Editor visual":"◇","Automações":"▷","Central comercial":"▤","Configurações":"⚙","Discord oficial":"↗"}
+        symbols={"Início":"⌂","IA local":"✦","Automação":"◇","Central comercial":"▤","Configurações":"⚙"}
         for tab in self.tabs.tabs():
             label=self.tabs.tab(tab,"text")
+            if label not in symbols:continue
             b=ctk.CTkButton(self.sidebar,text=f"{symbols.get(label,'·')}   {label}",anchor="w",height=41,corner_radius=9,fg_color="transparent",hover_color="#353e35",text_color=MUTED,font=("Segoe UI",13),command=lambda t=tab:self.tabs.select(t))
             b.pack(fill="x",padx=10,pady=2);self.nav_buttons[tab]=b
         footer=ctk.CTkFrame(self.sidebar,fg_color="#293229",corner_radius=10)
@@ -112,7 +115,7 @@ class App(tk.Tk):
         def active(_=None):
             selected=self.tabs.select()
             for tab,b in self.nav_buttons.items():
-                b.configure(fg_color="#394c36" if tab==selected else "transparent",text_color=ACCENT if tab==selected else MUTED)
+                b.configure(fg_color="#363b34" if tab==selected else "transparent",text_color=ACCENT if tab==selected else MUTED)
         self.tabs.bind("<<NotebookTabChanged>>",active)
         active()
 

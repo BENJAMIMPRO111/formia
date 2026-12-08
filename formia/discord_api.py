@@ -31,6 +31,11 @@ class DiscordBot:
         if not ch.get("guild_id") or ch.get("type") not in (0,5,10,11,12):
             raise ValueError("Use um canal de texto de servidor autorizado. DMs não são aceitas.")
         return ch
+    def messages(self,limit=50):
+        self.verify()
+        if not isinstance(limit,int) or not 1<=limit<=50:raise ValueError("Limite inválido.")
+        rows=self._request("/channels/"+self.channel+"/messages?limit="+str(limit))
+        return [{"id":str(m["id"]),"author":str(m.get("author",{}).get("username","Participante")),"bot":bool(m.get("author",{}).get("bot")),"content":str(m.get("content",""))[:2000],"timestamp":str(m.get("timestamp",""))} for m in reversed(rows) if m.get("content")]
     def recent(self):
         self.verify()
         rows=self._request("/channels/"+self.channel+"/messages?limit=10")
