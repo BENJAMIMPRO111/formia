@@ -3,24 +3,27 @@ import json
 import queue
 import threading
 import tkinter as tk
+import customtkinter as ctk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 from datetime import datetime
 from .core import DATA, DEMO, ACTIONS, Runner, Stopped, validate, needs_desktop, load_json, save_json
 from .commercial import DEFAULT_PROFILE, eligible, draft, template
 
-BG = "#161817"
-PANEL = "#232624"
-TEXT = "#f4f3ef"
-MUTED = "#aeb5ae"
-ACCENT = "#cce2ad"
+BG = "#171917"
+PANEL = "#222623"
+TEXT = "#f2f3ef"
+MUTED = "#9da89e"
+ACCENT = "#c8e5ae"
 
 class App(tk.Tk):
     def __init__(self):
+        ctk.set_appearance_mode("dark")
         super().__init__()
         self.title("Formia · Local automation studio")
-        self.geometry("1240x820")
-        self.minsize(1000, 680)
+        sw,sh=self.winfo_screenwidth(),self.winfo_screenheight()
+        self.geometry(f"{min(1280,sw-50)}x{min(820,sh-90)}")
+        self.minsize(min(1000,sw-50),min(640,sh-90))
         self.configure(bg=BG)
         DATA.mkdir(parents=True, exist_ok=True)
         self.profile = {**DEFAULT_PROFILE, **load_json(DATA / "profile.json", {})}
@@ -33,12 +36,15 @@ class App(tk.Tk):
         self.last_draft = None
         self.style = ttk.Style(self)
         self.style.theme_use("clam")
-        self.style.configure(".", background=BG, foreground=TEXT, fieldbackground=PANEL, font=("Segoe UI", 10))
+        self.style.configure(".", background=BG, foreground=TEXT, fieldbackground=PANEL, font=("Segoe UI", 10), bordercolor="#343c35", lightcolor=PANEL, darkcolor=PANEL, troughcolor=BG)
         self.style.configure("TFrame", background=BG)
         self.style.configure("Panel.TFrame", background=PANEL)
         self.style.configure("TLabel", background=BG, foreground=TEXT)
         self.style.configure("Muted.TLabel", foreground=MUTED)
-        self.style.configure("Title.TLabel", font=("Segoe UI", 23, "bold"))
+        self.style.configure("Title.TLabel", font=("Segoe UI", 25, "bold"))
+        self.style.configure("TProgressbar", background=ACCENT, troughcolor=PANEL, bordercolor=PANEL)
+        self.style.configure("TScrollbar", background="#3b463d", troughcolor=BG, arrowsize=11)
+        self.style.configure("TPanedwindow", sashthickness=5)
         self.style.configure("TButton", background=PANEL, foreground=TEXT, padding=8, borderwidth=0)
         self.style.map("TButton", background=[("active", "#33362e")])
         self.style.configure("Accent.TButton", background=ACCENT, foreground=BG)
@@ -55,20 +61,22 @@ class App(tk.Tk):
         self.style.configure("TCombobox", padding=6)
         self.style.map("TCombobox", fieldbackground=[("readonly",PANEL)], foreground=[("readonly",TEXT)])
         self.style.map("TNotebook.Tab", background=[("selected", "#41473a")])
-        self.style.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=TEXT, rowheight=30)
+        self.style.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=TEXT, rowheight=42, borderwidth=0, font=("Segoe UI",10))
         self.style.map("Treeview", background=[("selected", "#424a39")])
         self.style.configure("TCombobox", fieldbackground=PANEL, foreground=TEXT)
-        top = ttk.Frame(self, padding=(24,18))
-        top.pack(fill="x")
-        ttk.Label(top, text="formia.", style="Title.TLabel").pack(side="left")
-        ttk.Label(top, text="LOCAL AUTOMATION STUDIO    /    V1", style="Muted.TLabel").pack(side="right")
         self.shell = ttk.Frame(self)
-        self.shell.pack(fill="both", expand=True, padx=24, pady=(0,16))
-        self.sidebar = ttk.Frame(self.shell, padding=(0,4,16,0), width=205)
-        self.sidebar.pack(side="left", fill="y")
+        self.shell.pack(fill="both", expand=True, padx=16, pady=16)
+        self.sidebar = ctk.CTkFrame(self.shell, width=204, corner_radius=16, fg_color="#202420", border_width=1, border_color="#313931")
+        self.sidebar.pack(side="left", fill="y", padx=(0,14))
         self.sidebar.pack_propagate(False)
-        self.tabs = ttk.Notebook(self.shell, style="Studio.TNotebook")
-        self.tabs.pack(side="left", fill="both", expand=True)
+        self.workspace = ttk.Frame(self.shell)
+        self.workspace.pack(side="left",fill="both",expand=True)
+        top=ctk.CTkFrame(self.workspace,fg_color="transparent",height=42)
+        top.pack(fill="x",padx=9,pady=(0,4))
+        ctk.CTkLabel(top,text="FORMIA / WORKSPACE",font=("Segoe UI",11,"bold"),text_color=MUTED).pack(side="left")
+        ctk.CTkLabel(top,text="●  LOCAL  •  V1.3",font=("Segoe UI",11,"bold"),text_color=ACCENT).pack(side="right")
+        self.tabs = ttk.Notebook(self.workspace, style="Studio.TNotebook")
+        self.tabs.pack(fill="both", expand=True)
         self.flows = ttk.Frame(self.tabs, padding=16)
         self.sales = ttk.Frame(self.tabs, padding=16)
         self.settings = ttk.Frame(self.tabs, padding=16)
@@ -86,22 +94,31 @@ class App(tk.Tk):
 
     def rebuild_nav(self):
         for w in self.sidebar.winfo_children():w.destroy()
-        ttk.Label(self.sidebar,text="ESPAÇO DE TRABALHO",style="Muted.TLabel").pack(anchor="w",pady=(6,14))
+        brand=ctk.CTkFrame(self.sidebar,fg_color="transparent")
+        brand.pack(fill="x",padx=15,pady=(21,24))
+        ctk.CTkLabel(brand,text="f.",fg_color=ACCENT,text_color="#172217",corner_radius=10,width=38,height=38,font=("Segoe UI",24,"bold")).pack(side="left")
+        ctk.CTkLabel(brand,text="formia",text_color=TEXT,font=("Segoe UI",25,"bold")).pack(side="left",padx=10)
+        ctk.CTkLabel(self.sidebar,text="WORKSPACE",font=("Segoe UI",10,"bold"),text_color=MUTED).pack(anchor="w",padx=16,pady=(0,10))
         self.nav_buttons={}
+        symbols={"Início":"⌂","Primeiros passos":"◎","Editor visual":"◇","Automações":"▷","Central comercial":"▤","Configurações":"⚙","Discord oficial":"↗"}
         for tab in self.tabs.tabs():
             label=self.tabs.tab(tab,"text")
-            b=ttk.Button(self.sidebar,text=label,style="Nav.TButton",command=lambda t=tab:self.tabs.select(t))
-            b.pack(fill="x",pady=(0,5));self.nav_buttons[tab]=b
-        ttk.Label(self.sidebar,text="FORMIA  /  LOCAL",style="Muted.TLabel").pack(side="bottom",anchor="w",pady=8)
+            b=ctk.CTkButton(self.sidebar,text=f"{symbols.get(label,'·')}   {label}",anchor="w",height=41,corner_radius=9,fg_color="transparent",hover_color="#353e35",text_color=MUTED,font=("Segoe UI",13),command=lambda t=tab:self.tabs.select(t))
+            b.pack(fill="x",padx=10,pady=2);self.nav_buttons[tab]=b
+        footer=ctk.CTkFrame(self.sidebar,fg_color="#293229",corner_radius=10)
+        footer.pack(side="bottom",fill="x",padx=10,pady=12)
+        ctk.CTkLabel(footer,text="●  Ambiente local",text_color=ACCENT,font=("Segoe UI",12,"bold")).pack(anchor="w",padx=11,pady=(9,0))
+        ctk.CTkLabel(footer,text="Seus dados ficam aqui",text_color=MUTED,font=("Segoe UI",10)).pack(anchor="w",padx=11,pady=(0,9))
         def active(_=None):
             selected=self.tabs.select()
-            for tab,b in self.nav_buttons.items():b.configure(style="NavActive.TButton" if tab==selected else "Nav.TButton")
+            for tab,b in self.nav_buttons.items():
+                b.configure(fg_color="#394c36" if tab==selected else "transparent",text_color=ACCENT if tab==selected else MUTED)
         self.tabs.bind("<<NotebookTabChanged>>",active)
         active()
 
     def txt(self, parent, height=5):
         return tk.Text(parent, height=height, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                       relief="flat", wrap="word", padx=9, pady=8, font=("Segoe UI",10),
+                       relief="flat", wrap="word", padx=12, pady=10, font=("Segoe UI",10), highlightthickness=1, highlightbackground="#343c35", highlightcolor=ACCENT,
                        selectbackground="#515b43", undo=True)
 
     def put(self, widget, value):

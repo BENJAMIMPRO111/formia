@@ -15,7 +15,9 @@ def main():
                 from formia.studio import Studio
                 app=Studio()
                 app.update_idletasks();app.update()
-                assert len(app.tabs.tabs())==6
+                assert len(app.tabs.tabs())==7
+                app.tabs.select(app.home);app.update()
+                assert app.home.winfo_exists()
                 app.tabs.select(app.editor);app.update()
                 assert app.tree.winfo_exists()
                 app.tabs.select(app.sales);app.update()

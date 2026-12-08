@@ -3,6 +3,8 @@ import sys
 import threading
 import webbrowser
 import tkinter as tk
+import customtkinter as ctk
+from .app import TEXT,MUTED,ACCENT
 from tkinter import ttk,messagebox
 from pathlib import Path
 from .core import DATA,save_json
@@ -25,28 +27,20 @@ def build_guide(app,frame):
     ttk.Label(frame,text="Configure uma vez. Automatize tarefas sem precisar programar.",style="Muted.TLabel").pack(anchor="w",pady=(0,18))
     pane=ttk.Panedwindow(frame,orient="horizontal");pane.pack(fill="both",expand=True)
     left=ttk.Frame(pane,padding=(0,0,16,0));right=ttk.Frame(pane);pane.add(left,weight=3);pane.add(right,weight=2)
-    intro=app.txt(left,14);intro.pack(fill="both",expand=True)
-    intro.insert("1.0","""01   APLICATIVO E NAVEGADOR
-
-Se você instalou pelo FormiaSetup.exe, Python, Playwright, Chromium e PyAutoGUI já estão incluídos. Python executa o programa, Chromium é o navegador de automação e PyAutoGUI controla o mouse e o teclado. Não precisa baixar esses componentes separadamente.
-
-02   INTELIGÊNCIA ARTIFICIAL LOCAL (OPCIONAL)
-
-Clique em Instalar IA local. O Formia baixa e verifica o instalador oficial do Ollama, instala o programa e baixa o modelo de texto Qwen 2.5 1.5B. Marque análise de imagens se quiser também instalar Moondream. O download pode ocupar vários GB e depende da internet. Depois os modelos funcionam localmente. Não há API paga.
-
-03   CRIE SUA PRIMEIRA AUTOMAÇÃO
-
-Abra Editor visual. Carregue a demonstração ou grave ações em um site autorizado. Revise as etapas antes de executar. Também pode descrever a tarefa e pedir à IA um rascunho de fluxo.
-
-04   ORGANIZE SEUS CLIENTES
-
-Na Central comercial, configure seu perfil, orçamento mínimo, disponibilidade e idioma. Importe um anúncio autorizado, gere uma proposta e revise. Use a integração oficial do Discord apenas em servidores autorizados.
-
-05   PRIVACIDADE
-
-Os dados ficam neste computador. O Formia não precisa de conta e não pede tokens de contas pessoais. Não grave senhas ou informações privadas.
-""")
-    intro.configure(state="disabled")
+    scroll=ctk.CTkScrollableFrame(left,fg_color="transparent",corner_radius=0)
+    scroll.pack(fill="both",expand=True)
+    for number,title,desc in [
+        ("01","Ambiente de execução","Python, Playwright, Chromium e PyAutoGUI já vêm no instalador. Nenhum download separado."),
+        ("02","Inteligência artificial local","Opcional. Instale Ollama e o modelo de texto em um clique. Análise de imagens usa espaço adicional."),
+        ("03","Sua primeira automação","Grave uma tarefa, organize as etapas e revise antes de executar."),
+        ("04","Central comercial","Configure seu perfil, gere propostas e acompanhe contatos. Envie apenas mensagens revisadas."),
+        ("05","Privacidade","Seus dados permanecem no computador. Use somente tarefas autorizadas e não grave senhas.")]:
+        card=ctk.CTkFrame(scroll,fg_color="#222623",border_width=1,border_color="#354037",corner_radius=12)
+        card.pack(fill="x",pady=(0,9))
+        ctk.CTkLabel(card,text=number+"  /  "+title,text_color=TEXT,font=("Segoe UI",14,"bold")).pack(anchor="w",padx=14,pady=(12,3))
+        label=ctk.CTkLabel(card,text=desc,text_color=MUTED,font=("Segoe UI",12),justify="left",anchor="w",wraplength=300)
+        label.pack(fill="x",padx=14,pady=(0,12))
+        card.bind("<Configure>",lambda e,w=label:w.configure(wraplength=max(160,e.width-32)),add="+")
     ttk.Label(right,text="Instalação assistida",style="Title.TLabel").pack(anchor="w",pady=(0,8))
     ttk.Label(right,text="Motor de automação incluído no instalador. IA opcional.",wraplength=360,style="Muted.TLabel").pack(anchor="w",pady=(0,12))
     vision=tk.BooleanVar(value=False)
@@ -85,5 +79,5 @@ Os dados ficam neste computador. O Formia não precisa de conta e não pede toke
     row=ttk.Frame(right);row.pack(fill="x")
     check_btn=app.button(row,"Verificar instalação",check)
     def done():
-        save_json(DATA/"onboarding.json",{"seen":True});app.tabs.select(app.editor)
+        save_json(DATA/"onboarding.json",{"seen":True});app.tabs.select(app.home)
     app.button(row,"Começar",done,True)

@@ -1,4 +1,4 @@
-# Formia · V1.2
+# Formia · V1.3
 
 Estúdio local de automação e assistente comercial, open source (MIT), Windows 64 bits.
 
@@ -9,11 +9,15 @@ Estúdio local de automação e assistente comercial, open source (MIT), Windows
 3. Na tela Primeiros passos, clique **Instalar IA local** se desejar Ollama e o modelo de texto. Marque análise de imagens apenas se precisar. O Formia verifica a assinatura do instalador Ollama antes de executá-lo. A instalação requer internet e espaço em disco. O aplicativo funciona sem IA.
 4. Clique Começar. O editor visual permite gravar ações, ordenar etapas, gerar rascunhos por IA e executar após revisão.
 
-O instalador é gerado e publicado pelo workflow Windows somente depois dos testes. Se ainda não existir uma release V1.2, consulte [Actions](https://github.com/BENJAMIMPRO111/formia/actions). O instalador Formia não é assinado digitalmente nesta versão; o Windows pode avisar sobre publicador desconhecido. Não desative proteções de segurança.
+O instalador é gerado e publicado pelo workflow Windows somente depois dos testes. Se ainda não existir uma release V1.3, consulte [Actions](https://github.com/BENJAMIMPRO111/formia/actions). O instalador Formia não é assinado digitalmente nesta versão; o Windows pode avisar sobre publicador desconhecido. Não desative proteções de segurança.
 
 ## Desenvolvedores
 
 Python 3.12 ou 3.11, install.bat, start.bat. Testes: python -m unittest discover -s tests -v. Para testes Chromium: configure FORMIA_BROWSER_TEST=1. A compilação Windows usa PyInstaller e Inno Setup.
+
+## Visual 1.3
+
+Identidade visual própria, menu lateral e tela inicial em CustomTkinter, onboarding em cartões, editor com linhas legíveis e instalador com banner e ícone. As telas técnicas preservam os componentes ttk e a lógica existente.
 
 ## Funcionalidades e limites
 

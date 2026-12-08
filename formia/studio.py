@@ -10,19 +10,22 @@ from .recorder import record
 from .planner import plan
 from .discord_api import DiscordBot
 from .guide import build_guide
+from .home import build_home
 
 DEFAULTS={"url":"https://example.com","selector":"h1","value":"","key":"Enter","seconds":1,"x":100,"y":100,"count":2,"steps":[{"action":"wait","seconds":1}]}
 
 class Studio(App):
     def __init__(self):
         super().__init__()
-        self.title("Formia · Local automation studio · 1.2")
+        self.title("Formia · Local automation studio · 1.3")
         self.studio_events=queue.Queue()
         self.editor=ttk.Frame(self.tabs,padding=16)
         self.guide=ttk.Frame(self.tabs,padding=16)
         self.integration=ttk.Frame(self.tabs,padding=16)
-        self.tabs.insert(0,self.guide,text="Primeiros passos")
-        self.tabs.insert(1,self.editor,text="Editor visual")
+        self.home=ttk.Frame(self.tabs,padding=16)
+        self.tabs.insert(0,self.home,text="Início")
+        self.tabs.insert(1,self.guide,text="Primeiros passos")
+        self.tabs.insert(2,self.editor,text="Editor visual")
         self.tabs.add(self.integration,text="Discord oficial")
         self.rebuild_nav()
         self.edit_steps=[]
@@ -34,9 +37,12 @@ class Studio(App):
         self.build_editor()
         self.build_discord()
         build_guide(self,self.guide)
+        build_home(self,self.home)
         self.load_editor()
         if not load_json(DATA/"onboarding.json",{}).get("seen"):
             self.tabs.select(self.guide)
+        else:
+            self.tabs.select(self.home)
         self.after(100,self.poll_studio)
 
     def hosts_list(self):
@@ -63,7 +69,13 @@ class Studio(App):
         self.tree=ttk.Treeview(left,columns=("number","action","params"),show="headings",selectmode="browse")
         for key,label,width in [("number","#",40),("action","Ação",125),("params","Parâmetros",340)]:
             self.tree.heading(key,text=label);self.tree.column(key,width=width,stretch=key=="params")
-        self.tree.pack(fill="both",expand=True,pady=6)
+        table=ttk.Frame(left)
+        table.pack(fill="both",expand=True,pady=6)
+        self.tree.pack(in_=table,side="left",fill="both",expand=True)
+        scroll=ttk.Scrollbar(table,orient="vertical",command=self.tree.yview)
+        scroll.pack(side="right",fill="y");self.tree.configure(yscrollcommand=scroll.set)
+        self.tree.tag_configure("even",background="#252b26")
+        self.tree.tag_configure("odd",background="#202420")
         self.tree.bind("<ButtonPress-1>",self.drag_start,add="+")
         self.tree.bind("<ButtonRelease-1>",self.drag_end,add="+")
         self.tree.bind("<Double-1>",lambda _:self.edit_step())
@@ -94,7 +106,8 @@ class Studio(App):
         self.tree.delete(*self.tree.get_children())
         for i,s in enumerate(self.edit_steps):
             params=json.dumps({k:v for k,v in s.items() if k!="action"},ensure_ascii=False)
-            self.tree.insert("","end",iid=str(i),values=(i+1,s.get("action","?"),params))
+            names={"open":"Abrir página","click":"Clicar","fill":"Preencher","select":"Selecionar","press":"Tecla","wait":"Aguardar","read":"Ler conteúdo","screenshot":"Capturar","repeat":"Repetir","desktop_click":"Mouse","desktop_write":"Digitar","desktop_key":"Teclado"}
+            self.tree.insert("","end",iid=str(i),values=(f"{i+1:02}",names.get(s.get("action"),s.get("action","?")),params),tags=("even" if i%2==0 else "odd",))
         if selected is not None and 0<=selected<len(self.edit_steps):
             self.tree.selection_set(str(selected));self.tree.see(str(selected))
 

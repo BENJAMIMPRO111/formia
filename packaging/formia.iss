@@ -1,7 +1,7 @@
 [Setup]
 AppId={{C1BC71C9-07BE-4DB9-9B29-48471A96A7BF}
 AppName=Formia
-AppVersion=1.2.0
+AppVersion=1.3.0
 AppPublisher=Formia
 DefaultDirName={localappdata}\Programs\Formia
 DefaultGroupName=Formia
@@ -13,6 +13,10 @@ OutputBaseFilename=FormiaSetup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+DisableWelcomePage=no
+SetupIconFile=assets\formia.ico
+WizardImageFile=assets\wizard.bmp
+WizardSmallImageFile=assets\header.bmp
 UninstallDisplayIcon={app}\Formia.exe
 DisableProgramGroupPage=yes
 
